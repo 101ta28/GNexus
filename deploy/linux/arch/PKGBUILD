@@ -22,7 +22,7 @@ install=gnexus.install
 options=('!lto' '!debug')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 # Run `updpkgsums` once the release archive is on GitHub.
-sha256sums=('SKIP')
+sha256sums=('acfe3ff8405bd1deea136c3fd1d584bdeb3d1b7ad84435b35601c13d54e1d817')
 
 prepare() {
     cd "$_srcdir"
