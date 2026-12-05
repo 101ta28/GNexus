@@ -1,5 +1,7 @@
-//! The built-in applets, in BD cycle order: Profil, Profils, Média,
-//! Horloge, Système.
+//! The built-in applets, in their default BD cycle order: Profil, Profils,
+//! Média, Horloge, Chrono, Minuteur, Système (the user may hide or reorder them).
+
+use std::time::{Duration, Instant};
 
 use chrono::{Datelike, Timelike};
 use g13_core::{G13LcdBuffer, LCD_HEIGHT, LCD_WIDTH};
@@ -9,7 +11,15 @@ use super::{Applet, LcdAction, LcdContext};
 use crate::platform::{MediaCommand, PlaybackStatus};
 
 pub fn all() -> Vec<Box<dyn Applet>> {
-    vec![Box::new(Status), Box::new(Profiles::default()), Box::new(Media), Box::new(Clock), Box::new(SystemMon)]
+    vec![
+        Box::new(Status),
+        Box::new(Profiles::default()),
+        Box::new(Media),
+        Box::new(Clock),
+        Box::new(Stopwatch::default()),
+        Box::new(Timer::default()),
+        Box::new(SystemMon),
+    ]
 }
 
 /// Index of the profile list in [`all`].
@@ -76,6 +86,10 @@ fn mmss(s: f64) -> String {
 pub struct Status;
 
 impl Applet for Status {
+    fn id(&self) -> &'static str {
+        "profile"
+    }
+
     fn title(&self) -> &'static str {
         "Profil"
     }
@@ -125,6 +139,10 @@ impl Profiles {
 }
 
 impl Applet for Profiles {
+    fn id(&self) -> &'static str {
+        "profiles"
+    }
+
     fn title(&self) -> &'static str {
         "Profils"
     }
@@ -190,6 +208,10 @@ impl Applet for Profiles {
 pub struct Media;
 
 impl Applet for Media {
+    fn id(&self) -> &'static str {
+        "media"
+    }
+
     fn title(&self) -> &'static str {
         "Média"
     }
@@ -254,6 +276,10 @@ fn short_source(s: &str) -> String {
 pub struct Clock;
 
 impl Applet for Clock {
+    fn id(&self) -> &'static str {
+        "clock"
+    }
+
     fn title(&self) -> &'static str {
         "Horloge"
     }
@@ -275,11 +301,205 @@ impl Applet for Clock {
     }
 }
 
+/// Big time under the header (21 px high, clear of the soft keys).
+fn big_time(lcd: &mut G13LcdBuffer, text: &str) {
+    centered(lcd, 11, text, 3);
+}
+
+/// `M:SS.d` under an hour, `H:MM:SS` above.
+fn stopwatch_text(d: Duration) -> String {
+    let t = d.as_millis() / 100; // tenths
+    let (h, m, s, tenth) = (t / 36_000, t / 600 % 60, t / 10 % 60, t % 10);
+    if h > 0 { format!("{h}:{m:02}:{s:02}") } else { format!("{m:02}:{s:02}.{tenth}") }
+}
+
+// ---- Chrono (stopwatch) --------------------------------------------------------------
+
+/// L1 start / pause, L2 lap while running, L3 reset while paused. Keeps
+/// running while another applet is shown.
+#[derive(Default)]
+pub struct Stopwatch {
+    /// Time counted before the current run.
+    banked: Duration,
+    /// Start of the current run.
+    since: Option<Instant>,
+    /// Total time at each lap.
+    laps: Vec<Duration>,
+}
+
+impl Stopwatch {
+    fn elapsed(&self, now: Instant) -> Duration {
+        self.banked + self.since.map_or(Duration::ZERO, |s| now.saturating_duration_since(s))
+    }
+}
+
+impl Applet for Stopwatch {
+    fn id(&self) -> &'static str {
+        "stopwatch"
+    }
+
+    fn title(&self) -> &'static str {
+        "Chrono"
+    }
+
+    fn keys(&self) -> [&'static str; 4] {
+        match self.since {
+            Some(_) => ["PAUSE", "TOUR", "", ""],
+            None if self.banked > Duration::ZERO => ["START", "", "RAZ", ""],
+            None => ["START", "", "", ""],
+        }
+    }
+
+    fn on_key(&mut self, index: usize, ctx: &LcdContext<'_>) -> LcdAction {
+        let now = ctx.mono;
+        match (index, self.since) {
+            (0, Some(s)) => {
+                self.banked += now.saturating_duration_since(s);
+                self.since = None;
+            }
+            (0, None) => self.since = Some(now),
+            (1, Some(_)) => self.laps.push(self.elapsed(now)),
+            (2, None) => *self = Self::default(),
+            _ => {}
+        }
+        LcdAction::None
+    }
+
+    fn render(&mut self, lcd: &mut G13LcdBuffer, ctx: &LcdContext<'_>) {
+        // the last lap: its number and its own duration
+        let lap = match self.laps.as_slice() {
+            [.., before, last] => Some((self.laps.len(), *last - *before)),
+            [only] => Some((1, *only)),
+            [] => None,
+        };
+        let right = lap.map_or(String::new(), |(n, d)| format!("{} {n}  {}", tr(ctx.lang, "TOUR"), stopwatch_text(d)));
+        header(lcd, tr(ctx.lang, "CHRONO"), &right);
+        big_time(lcd, &stopwatch_text(self.elapsed(ctx.mono)));
+    }
+}
+
+// ---- Minuteur (countdown) ------------------------------------------------------------
+
+const TIMER_STEP: Duration = Duration::from_secs(60);
+const TIMER_MAX: Duration = Duration::from_secs(99 * 60);
+
+/// L1 / L2 −/+ 1 min, L3 start / pause, L4 reset. When it reaches zero the
+/// manager brings it on screen ([`Applet::alarm`]) and it blinks until a key.
+pub struct Timer {
+    /// Duration chosen with −/+.
+    preset: Duration,
+    /// Time left while not running.
+    left: Duration,
+    /// End of the current run.
+    until: Option<Instant>,
+    /// Reached zero, not acknowledged yet.
+    ringing: bool,
+}
+
+impl Default for Timer {
+    fn default() -> Self {
+        let five = Duration::from_secs(5 * 60);
+        Self { preset: five, left: five, until: None, ringing: false }
+    }
+}
+
+impl Timer {
+    fn remaining(&self, now: Instant) -> Duration {
+        self.until.map_or(self.left, |u| u.saturating_duration_since(now))
+    }
+}
+
+impl Applet for Timer {
+    fn id(&self) -> &'static str {
+        "timer"
+    }
+
+    fn title(&self) -> &'static str {
+        "Minuteur"
+    }
+
+    fn keys(&self) -> [&'static str; 4] {
+        if self.ringing {
+            ["OK", "OK", "OK", "OK"]
+        } else if self.until.is_some() {
+            ["", "+1 MIN", "PAUSE", "RAZ"]
+        } else {
+            ["-1 MIN", "+1 MIN", "START", "RAZ"]
+        }
+    }
+
+    fn on_key(&mut self, index: usize, ctx: &LcdContext<'_>) -> LcdAction {
+        let now = ctx.mono;
+        if self.ringing {
+            // any key stops the alarm and gets the timer ready again
+            self.ringing = false;
+            self.left = self.preset;
+            return LcdAction::None;
+        }
+        let paused = self.until.is_none() && self.left != self.preset;
+        match (index, self.until) {
+            // −/+ change the preset while it is set, the time left once started
+            (0, None) => {
+                let base = if paused { self.left } else { self.preset };
+                let v = base.saturating_sub(TIMER_STEP).max(TIMER_STEP);
+                if paused { self.left = v } else { (self.preset, self.left) = (v, v) }
+            }
+            (1, None) => {
+                let base = if paused { self.left } else { self.preset };
+                let v = (base + TIMER_STEP).min(TIMER_MAX);
+                if paused { self.left = v } else { (self.preset, self.left) = (v, v) }
+            }
+            (1, Some(u)) => self.until = Some((u + TIMER_STEP).min(now + TIMER_MAX)),
+            (2, None) => self.until = Some(now + self.left),
+            (2, Some(u)) => {
+                self.left = u.saturating_duration_since(now);
+                self.until = None;
+            }
+            (3, _) => {
+                self.until = None;
+                self.left = self.preset;
+            }
+            _ => {}
+        }
+        LcdAction::None
+    }
+
+    fn alarm(&mut self, now: Instant) -> bool {
+        match self.until {
+            Some(u) if now >= u => {
+                self.until = None;
+                self.left = Duration::ZERO;
+                self.ringing = true;
+                true
+            }
+            _ => false,
+        }
+    }
+
+    fn render(&mut self, lcd: &mut G13LcdBuffer, ctx: &LcdContext<'_>) {
+        let left = self.remaining(ctx.mono);
+        // shown rounded up: "0:01" until the very end, like a kitchen timer
+        let s = left.as_millis().div_ceil(1000) as u64;
+        let text = if s >= 3600 { format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60) } else { format!("{:02}:{:02}", s / 60, s % 60) };
+        let right = if self.ringing { tr(ctx.lang, "TERMINÉ") } else { "" };
+        header(lcd, tr(ctx.lang, "MINUTEUR"), right);
+        big_time(lcd, &text);
+        // blink twice a second while ringing
+        if self.ringing && ctx.frame.is_multiple_of(2) {
+            lcd.invert_rect(0, 0, W, KEYS_Y - 1);
+        }
+    }
+}
+
 // ---- Système -------------------------------------------------------------------------
 
 pub struct SystemMon;
 
 impl Applet for SystemMon {
+    fn id(&self) -> &'static str {
+        "system"
+    }
+
     fn title(&self) -> &'static str {
         "Système"
     }
@@ -331,6 +551,7 @@ mod tests {
             mouse_battery: Some((93, true)),
             frame: 0,
             lang: i18n::Lang::Fr,
+            mono: Instant::now(),
         }
     }
 
@@ -395,5 +616,60 @@ mod tests {
         assert_eq!(short_source("Spotify.exe"), "SPOTIFY");
         assert_eq!(short_source("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"), "SPOTIFY");
         assert_eq!(short_source("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic"), "ZUNEMUSIC");
+    }
+
+    /// The context `secs` seconds after `t0`.
+    fn at<'a>(t0: Instant, secs: u64) -> LcdContext<'a> {
+        LcdContext { mono: t0 + Duration::from_secs(secs), ..ctx(None, None) }
+    }
+
+    #[test]
+    fn stopwatch_start_pause_lap_reset() {
+        let t0 = Instant::now();
+        let mut s = Stopwatch::default();
+        assert_eq!(s.keys()[0], "START");
+        s.on_key(0, &at(t0, 0)); // start
+        s.on_key(1, &at(t0, 10)); // lap 1 at 10 s
+        s.on_key(1, &at(t0, 25)); // lap 2: 15 s
+        s.on_key(0, &at(t0, 30)); // pause at 30 s
+        assert_eq!(s.elapsed(t0 + Duration::from_secs(99)), Duration::from_secs(30), "stays paused");
+        assert_eq!(s.laps, [Duration::from_secs(10), Duration::from_secs(25)]);
+        s.on_key(0, &at(t0, 100)); // resume
+        assert_eq!(s.elapsed(t0 + Duration::from_secs(105)), Duration::from_secs(35));
+        s.on_key(2, &at(t0, 106)); // reset only works while paused
+        assert!(s.since.is_some());
+        s.on_key(0, &at(t0, 110));
+        s.on_key(2, &at(t0, 111));
+        assert_eq!(s.elapsed(t0 + Duration::from_secs(200)), Duration::ZERO);
+        assert!(s.laps.is_empty());
+        assert_eq!(stopwatch_text(Duration::from_millis(83_450)), "01:23.4");
+        assert_eq!(stopwatch_text(Duration::from_secs(3_725)), "1:02:05");
+    }
+
+    #[test]
+    fn timer_counts_down_rings_and_rearms() {
+        let t0 = Instant::now();
+        let mut t = Timer::default();
+        t.on_key(1, &at(t0, 0)); // 6 min
+        t.on_key(0, &at(t0, 0));
+        t.on_key(0, &at(t0, 0)); // 4 min
+        assert_eq!(t.preset, Duration::from_secs(240));
+        t.on_key(2, &at(t0, 0)); // start
+        assert!(!t.alarm(t0 + Duration::from_secs(239)));
+        t.on_key(2, &at(t0, 100)); // pause with 140 s left
+        assert_eq!(t.remaining(t0 + Duration::from_secs(500)), Duration::from_secs(140));
+        t.on_key(2, &at(t0, 200)); // resume: ends at 340 s
+        assert!(!t.alarm(t0 + Duration::from_secs(339)));
+        assert!(t.alarm(t0 + Duration::from_secs(340)), "rings once");
+        assert!(!t.alarm(t0 + Duration::from_secs(341)));
+        assert_eq!(t.keys(), ["OK"; 4]);
+        t.on_key(3, &at(t0, 350)); // any key: back to the preset, stopped
+        assert!(!t.ringing && t.until.is_none());
+        assert_eq!(t.remaining(t0), Duration::from_secs(240));
+        // never below one step
+        for _ in 0..10 {
+            t.on_key(0, &at(t0, 400));
+        }
+        assert_eq!(t.preset, TIMER_STEP);
     }
 }

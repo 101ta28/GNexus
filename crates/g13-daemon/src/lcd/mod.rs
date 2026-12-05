@@ -66,6 +66,8 @@ pub struct LcdContext<'a> {
     pub frame: u64,
     /// Language of the texts (that of the GUI).
     pub lang: i18n::Lang,
+    /// Monotonic "now" (stopwatch, timer).
+    pub mono: Instant,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -88,8 +90,15 @@ pub enum LcdAction {
 }
 
 pub trait Applet: Send {
-    /// Name shown in the banner when the applet is selected.
+    /// Stable identifier, used in the settings (`"clock"`, `"timer"`…).
+    fn id(&self) -> &'static str;
+    /// Name shown in the banner when the applet is selected (French, see `i18n`).
     fn title(&self) -> &'static str;
+    /// Called at every tick, shown or not: `true` asks to be put on screen now
+    /// (the timer reaching zero).
+    fn alarm(&mut self, _now: Instant) -> bool {
+        false
+    }
     /// Labels of L1–L4 drawn at the bottom of the screen ("" = unused).
     fn keys(&self) -> [&'static str; 4] {
         [""; 4]
@@ -126,6 +135,42 @@ pub struct LcdManager {
     sys_next: Instant,
     mouse_battery: Option<(u8, bool)>,
     lang: i18n::LangCell,
+    /// Indices of the applets BD cycles through, in order.
+    order: Vec<usize>,
+    order_cell: AppletOrder,
+}
+
+/// The applets shown and their order, set from any thread (the GUI's settings):
+/// ids of [`Applet::id`]; unknown ids are ignored, none at all = every applet.
+#[derive(Debug, Clone, Default)]
+pub struct AppletOrder(Arc<Mutex<Option<Vec<String>>>>);
+
+impl AppletOrder {
+    pub fn set(&self, ids: Vec<String>) {
+        *self.0.lock().unwrap() = Some(ids);
+    }
+
+    fn take(&self) -> Option<Vec<String>> {
+        self.0.lock().unwrap().take()
+    }
+}
+
+/// Every applet id, in the default order.
+pub fn applet_ids() -> Vec<&'static str> {
+    applets::all().iter().map(|a| a.id()).collect()
+}
+
+/// `ids` as indices into `applets` (unknown and repeated ids dropped; all when none is left).
+fn resolve_order(applets: &[Box<dyn Applet>], ids: &[String]) -> Vec<usize> {
+    let mut order: Vec<usize> = Vec::new();
+    for id in ids {
+        if let Some(i) = applets.iter().position(|a| a.id() == id)
+            && !order.contains(&i)
+        {
+            order.push(i);
+        }
+    }
+    if order.is_empty() { (0..applets.len()).collect() } else { order }
 }
 
 impl LcdManager {
@@ -136,8 +181,12 @@ impl LcdManager {
         let (media_cmd, cmd_rx) = channel();
         spawn_media_thread(media.clone(), media_wanted.clone(), cmd_rx);
         let now = Instant::now();
+        let applets = applets::all();
+        let order = (0..applets.len()).collect();
         Self {
-            applets: applets::all(),
+            applets,
+            order,
+            order_cell: AppletOrder::default(),
             current: 0,
             events,
             last: None,
@@ -158,6 +207,20 @@ impl LcdManager {
     /// Language of the LCD texts; set from any thread, used from the next frame.
     pub fn language(&self) -> i18n::LangCell {
         self.lang.clone()
+    }
+
+    /// Which applets BD shows, and in which order; applied at the next tick.
+    pub fn applet_order(&self) -> AppletOrder {
+        self.order_cell.clone()
+    }
+
+    /// The applet after the current one in the user's order (the first one when
+    /// the current applet is not in it, e.g. the profile list reached by L3).
+    fn next_applet(&self) -> usize {
+        match self.order.iter().position(|&i| i == self.current) {
+            Some(p) => self.order[(p + 1) % self.order.len()],
+            None => self.order[0],
+        }
     }
 
     pub fn current_applet(&self) -> usize {
@@ -195,6 +258,7 @@ impl LcdManager {
             mouse_battery: self.mouse_battery,
             frame: self.frame,
             lang: self.lang.get(),
+            mono: Instant::now(),
         }
     }
 
@@ -208,6 +272,22 @@ impl LcdManager {
     /// Call on the engine thread at every tick.
     pub fn tick(&mut self, engine: &mut Engine, profiles: &mut ProfileManager) {
         let mut redraw = false;
+        // new choice of applets from the settings
+        if let Some(ids) = self.order_cell.take() {
+            self.order = resolve_order(&self.applets, &ids);
+            if !self.order.contains(&self.current) {
+                let ctx = self.context(engine, profiles);
+                self.show(self.order[0], &ctx);
+            }
+            redraw = true;
+        }
+        // a timer reaching zero comes on screen, even when hidden from the cycle
+        let now = Instant::now();
+        if let Some(i) = (0..self.applets.len()).find(|&i| self.applets[i].alarm(now)) {
+            let ctx = self.context(engine, profiles);
+            self.show(i, &ctx);
+            redraw = true;
+        }
         let mut actions = Vec::new();
         let events: Vec<UiEvent> = self.events.try_iter().collect();
         if !events.is_empty() {
@@ -215,7 +295,7 @@ impl LcdManager {
             for ev in events {
                 match ev {
                     UiEvent::LcdButton { key: G13Key::Light, pressed: true } => {
-                        self.show(self.current + 1, &ctx);
+                        self.show(self.next_applet(), &ctx);
                         redraw = true;
                     }
                     UiEvent::LcdButton { key, pressed: true } => {
@@ -279,7 +359,7 @@ impl LcdManager {
         }
         self.next = now + FRAME;
         self.frame += 1;
-        if self.applets[self.current].title() == "Système" && now >= self.sys_next {
+        if self.applets[self.current].id() == "system" && now >= self.sys_next {
             self.sys_next = now + Duration::from_secs(1);
             self.sys.refresh_cpu_usage();
             self.sys.refresh_memory_specifics(MemoryRefreshKind::nothing().with_ram());
@@ -363,5 +443,22 @@ fn spawn_media_thread(slot: MediaSlot, wanted: Arc<AtomicBool>, commands: Receiv
     });
     if let Err(e) = r {
         log::warn!("no media thread: {e}");
+    }
+}
+
+#[cfg(test)]
+mod order_tests {
+    use super::*;
+
+    #[test]
+    fn applet_order_from_settings() {
+        let all = applets::all();
+        let ids = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(applet_ids(), ["profile", "profiles", "media", "clock", "stopwatch", "timer", "system"]);
+        // chosen order, unknown and repeated ids dropped
+        assert_eq!(resolve_order(&all, &ids(&["timer", "nope", "clock", "timer"])), [5, 3]);
+        // nothing usable: every applet
+        assert_eq!(resolve_order(&all, &ids(&["nope"])), (0..all.len()).collect::<Vec<_>>());
+        assert_eq!(resolve_order(&all, &[]), (0..all.len()).collect::<Vec<_>>());
     }
 }

@@ -741,6 +741,11 @@ html.overlay .modal { width: 92vw; }
 .set-dir { display: flex; align-items: center; gap: 12px; margin: 16px 0 6px; }
 .set-dir code { flex: 1; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .small-print { font-size: 12px; line-height: 1.5; }
+.applet-list { margin-bottom: 8px; }
+.applet-row { display: flex; align-items: center; gap: 6px; }
+.applet-row .toggle { flex: 1; padding: 8px 0; }
+.applet-row .ghost.small { width: 32px; padding: 0; }
+.applet-row .ghost.small:disabled { opacity: .25; cursor: default; }
 .about p { line-height: 1.55; }
 .about a { color: var(--accent); text-decoration: none; }
 .about a:hover { text-decoration: underline; }

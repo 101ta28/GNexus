@@ -74,6 +74,7 @@ pub struct Runtime {
     requests: Sender<Request>,
     profiles_dir: Option<PathBuf>,
     lcd_lang: crate::lcd::i18n::LangCell,
+    lcd_order: crate::lcd::AppletOrder,
     engine: Option<JoinHandle<()>>,
     hid: Option<JoinHandle<()>>,
     mouse: Option<(Sender<MouseCommand>, JoinHandle<()>)>,
@@ -125,6 +126,7 @@ impl Runtime {
         engine.set_overlay_key(opts.overlay_key);
         let mut lcd = LcdManager::new(engine.subscribe());
         let lcd_lang = lcd.language();
+        let lcd_order = lcd.applet_order();
         let ui = engine.subscribe();
         engine.emit(UiEvent::ActiveProfile(profiles.active_id().to_string()));
 
@@ -200,6 +202,7 @@ impl Runtime {
                 requests: req_tx,
                 profiles_dir,
                 lcd_lang,
+                lcd_order,
                 engine: Some(engine_thread),
                 hid: Some(hid),
                 mouse,
@@ -243,6 +246,12 @@ impl Runtime {
         if let Some(lang) = crate::lcd::i18n::Lang::from_code(code) {
             self.lcd_lang.set(lang);
         }
+    }
+
+    /// The LCD applets BD cycles through, in order (ids of `lcd::applet_ids`);
+    /// empty = all of them. Applied at the next tick.
+    pub fn set_lcd_applets(&self, ids: Vec<String>) {
+        self.lcd_order.set(ids);
     }
 
     /// Flag that stops everything when set (e.g. from a Ctrl+C handler).

@@ -748,6 +748,7 @@ async function openSettings() {
     $("#set-backup").value = s.auto_backup || "weekly";
     $("#set-backup-keep").value = s.auto_backup_keep || 10;
     showLastBackup(s.last_backup);
+    fillApplets(s.lcd_applets);
   } catch (e) { toast(String(e), true); }
   checkAccess();
   openSheet("#settings");
@@ -777,6 +778,48 @@ function fillOverlayKeys() {
 }
 for (const id of ["#set-autostart", "#set-minimized", "#set-tray", "#set-overlay", "#set-overlay-pos", "#set-backup", "#set-backup-keep"])
   $(id).addEventListener("change", writeSettings);
+// LCD applets: the shown ones first, in their order, then the hidden ones (default order)
+const APPLETS = [["profile", "Profil actif"], ["profiles", "Liste des profils"], ["media", "Média"], ["clock", "Horloge"],
+  ["stopwatch", "Chronomètre"], ["timer", "Minuteur"], ["system", "Système"]];
+let appletRows = []; // [{ id, on }]
+function fillApplets(shown) {
+  const on = (shown && shown.length ? shown : APPLETS.map(([id]) => id)).filter((id) => APPLETS.some(([a]) => a === id));
+  appletRows = [...on.map((id) => ({ id, on: true })),
+    ...APPLETS.filter(([id]) => !on.includes(id)).map(([id]) => ({ id, on: false }))];
+  renderApplets();
+}
+function renderApplets() {
+  const name = (id) => t(APPLETS.find(([a]) => a === id)[1]);
+  $("#set-applets").innerHTML = appletRows.map((r, i) => `<div class="applet-row">
+      <label class="toggle"><input type="checkbox" data-i="${i}" ${r.on ? "checked" : ""}><i></i><span>${name(r.id)}</span></label>
+      <button class="ghost small" data-move="-1" data-i="${i}" ${i === 0 ? "disabled" : ""} title="${t("Monter")}">▲</button>
+      <button class="ghost small" data-move="1" data-i="${i}" ${i === appletRows.length - 1 ? "disabled" : ""} title="${t("Descendre")}">▼</button>
+    </div>`).join("");
+}
+async function writeApplets() {
+  try {
+    await invoke("set_lcd_applets", { ids: appletRows.filter((r) => r.on).map((r) => r.id) });
+  } catch (e) { toast(String(e), true); }
+}
+$("#set-applets").addEventListener("change", (e) => {
+  const i = +e.target.dataset.i;
+  if (!e.target.checked && appletRows.filter((r) => r.on).length === 1) {
+    e.target.checked = true; // the round button needs something to show
+    toast(t("Gardez au moins une applet"), true);
+    return;
+  }
+  appletRows[i].on = e.target.checked;
+  writeApplets();
+});
+$("#set-applets").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-move]");
+  if (!b) return;
+  const i = +b.dataset.i, j = i + +b.dataset.move;
+  if (j < 0 || j >= appletRows.length) return;
+  [appletRows[i], appletRows[j]] = [appletRows[j], appletRows[i]];
+  renderApplets();
+  writeApplets();
+});
 function showLastBackup(date) {
   $("#set-backup-last").textContent = date ? t("Dernière sauvegarde : {date}", { date }) : t("Aucune sauvegarde pour l'instant");
 }

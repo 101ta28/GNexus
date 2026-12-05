@@ -56,6 +56,18 @@ const TR: &[(&str, [&str; 4])] = &[
     ("Média", ["Media", "Medien", "Media", "Multimedia"]),
     ("Horloge", ["Clock", "Uhr", "Orologio", "Reloj"]),
     ("Système", ["System", "System", "Sistema", "Sistema"]),
+    ("Chrono", ["Stopwatch", "Stoppuhr", "Cronometro", "Cronómetro"]),
+    ("Minuteur", ["Timer", "Timer", "Timer", "Temporizador"]),
+    // Chrono (header ≤ 10 letters: the last lap shares the bar)
+    ("CHRONO", ["STOPWATCH", "STOPPUHR", "CRONOMETRO", "CRONO"]),
+    ("TOUR", ["LAP", "RUNDE", "GIRO", "VUELTA"]),
+    // soft keys: 6 letters at most (40 px each)
+    ("START", ["START", "START", "AVVIA", "INICIO"]),
+    ("PAUSE", ["PAUSE", "PAUSE", "PAUSA", "PAUSA"]),
+    ("RAZ", ["RESET", "RESET", "AZZERA", "BORRAR"]),
+    // Minuteur
+    ("MINUTEUR", ["TIMER", "TIMER", "TIMER", "TEMPORIZADOR"]),
+    ("TERMINÉ", ["DONE", "FERTIG", "FINITO", "TERMINADO"]),
     // Profil
     ("PROFIL", ["PROFILE", "PROFIL", "PROFILO", "PERFIL"]),
     ("PROFIL - FIXE", ["PROFILE - PINNED", "PROFIL - FEST", "PROFILO - FISSO", "PERFIL - FIJO"]),

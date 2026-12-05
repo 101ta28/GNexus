@@ -481,6 +481,8 @@ struct SettingsView {
     auto_backup_keep: u32,
     /// Date of the newest scheduled backup.
     last_backup: Option<String>,
+    /// LCD applets shown, in order (never empty: the default is every applet).
+    lcd_applets: Vec<String>,
 }
 
 #[tauri::command]
@@ -498,7 +500,32 @@ fn get_settings(app: AppHandle, state: State<AppState>) -> SettingsView {
         auto_backup: s.auto_backup,
         auto_backup_keep: s.auto_backup_keep,
         last_backup: state.profiles_dir.as_deref().and_then(backup::last_auto),
+        lcd_applets: lcd_applets(&s.lcd_applets),
     }
+}
+
+/// `saved` reduced to known applet ids, or every applet when none is left.
+fn lcd_applets(saved: &[String]) -> Vec<String> {
+    let known = g13_daemon::lcd::applet_ids();
+    let mut ids: Vec<String> = Vec::new();
+    for id in saved {
+        if known.contains(&id.as_str()) && !ids.contains(id) {
+            ids.push(id.clone());
+        }
+    }
+    if ids.is_empty() { known.into_iter().map(String::from).collect() } else { ids }
+}
+
+/// The LCD applets the round button cycles through, in order (at least one).
+#[tauri::command]
+fn set_lcd_applets(state: State<AppState>, ids: Vec<String>) -> Result<(), String> {
+    let ids = lcd_applets(&ids);
+    if let Some(rt) = state.runtime.lock().unwrap().as_ref() {
+        rt.set_lcd_applets(ids.clone());
+    }
+    let mut s = state.settings.lock().unwrap();
+    s.lcd_applets = ids;
+    s.save(state.settings_path.as_deref())
 }
 
 #[tauri::command]
@@ -608,6 +635,9 @@ fn tray_menu(app: &AppHandle, lang: &str) -> tauri::Result<Menu<tauri::Wry>> {
 /// Apply restored preferences: file, overlay key, autostart.
 fn apply_settings(app: &AppHandle, state: &AppState, settings: Settings, autostart: Option<bool>) -> Result<(), String> {
     state.request(Request::SetOverlayKey(parse_overlay_key(settings.overlay_key.as_deref())));
+    if let Some(rt) = state.runtime.lock().unwrap().as_ref() {
+        rt.set_lcd_applets(settings.lcd_applets.clone());
+    }
     settings.save(state.settings_path.as_deref())?;
     *state.settings.lock().unwrap() = settings;
     if let Some(on) = autostart {
@@ -1355,7 +1385,10 @@ fn main() {
         ..Status::default()
     }));
     let (runtime, ui_rx) = match Runtime::start(opts) {
-        Ok((rt, rx)) => (Some(rt), Some(rx)),
+        Ok((rt, rx)) => {
+            rt.set_lcd_applets(settings.lcd_applets.clone());
+            (Some(rt), Some(rx))
+        }
         Err(e) => {
             log::error!("{e}");
             status.lock().unwrap().error = Some(e);
@@ -1450,6 +1483,7 @@ fn main() {
             enable_mouse_profile,
             revert_mouse,
             set_language,
+            set_lcd_applets,
             ui_language,
             export_config,
             import_config,

@@ -26,6 +26,9 @@ pub struct Settings {
     pub auto_backup: String,
     /// Scheduled backups kept (the oldest are deleted).
     pub auto_backup_keep: u32,
+    /// LCD applets shown by the round button, in order (`g13_daemon::lcd::applet_ids`);
+    /// empty = all of them in the default order.
+    pub lcd_applets: Vec<String>,
 }
 
 impl Default for Settings {
@@ -39,6 +42,7 @@ impl Default for Settings {
             keyboard_layout: None,
             auto_backup: "weekly".into(),
             auto_backup_keep: 10,
+            lcd_applets: Vec::new(),
         }
     }
 }

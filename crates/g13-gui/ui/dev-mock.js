@@ -66,6 +66,7 @@
     },
     delete_profile: ({ id }) => { delete profiles[id]; },
     get_settings: () => settings,
+    set_lcd_applets: ({ ids }) => { settings.lcd_applets = ids; },
     set_settings: (a) => { settings = { ...settings, autostart: a.autostart, start_minimized: a.startMinimized, close_to_tray: a.closeToTray, overlay_key: a.overlayKey, overlay_position: a.overlayPosition, auto_backup: a.autoBackup, auto_backup_keep: a.autoBackupKeep }; },
     backup_now: () => (settings.last_backup = "2026-10-17 15:30"),
     close_overlay: () => {},

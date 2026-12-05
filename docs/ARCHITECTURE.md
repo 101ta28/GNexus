@@ -73,7 +73,7 @@ crates/
       tests.rs                aller-retour TOML, erreurs, règles, store, bascule
     src/lcd/
       mod.rs                  LcdManager (sélection L1–L4, bandeau, thread média, rendu ≤ 4 Hz)
-      applets.rs              Profil · Horloge · Média · Système
+      applets.rs              Profil · Profils · Média · Horloge · Chrono · Minuteur · Système
       i18n.rs                 textes du LCD (fr, en, de, it, es), langue de l'interface
     src/platform/
       mod.rs                  traits + fabriques default_*()
@@ -275,13 +275,29 @@ Comme LGS : **BD** (bouton rond à gauche des L) fait défiler les applets ; **L
 touches de l'applet affiché, libellées en bas de l'écran (`Applet::keys` / `on_key` → `LcdAction`).
 Le rétroéclairage reste piloté par le bouton lumière matériel du G13 (géré par son firmware).
 
-| Applet (ordre BD) | Contenu | L1 · L2 · L3 |
+| Applet (ordre BD par défaut, id) | Contenu | L1 · L2 · L3 · L4 |
 |---|---|---|
 | **Profil** | « PROFIL · MENU Mx », nom du profil, jeu associé / « Profil par défaut » / « Actif partout » | — · — · PROFILS (va à la liste) |
 | **Profils** | « Auto (selon le jeu) » puis les profils dans l'ordre de G13 Studio (`ProfileStore::ordered`), `*` = choix courant, `<` = actif | HAUT · BAS · OK |
 | **Média** | état, source, titre et artiste défilants, position / durée — `MediaProvider` interrogé 1×/s par le thread `g13-media`, seulement quand l'applet est affiché | précédent · lecture/pause · suivant |
 | **Horloge** | HH:MM en grand, secondes, date dans la langue de l'interface (`chrono`, heure locale ; sans l'année si elle ne tient pas) | — |
+| **Chrono** (`stopwatch`) | temps écoulé en grand (`MM:SS.d`, `H:MM:SS` au-delà d'une heure), dernier tour dans la barre du haut ; continue quand une autre applet est affichée | START / PAUSE · TOUR (en marche) · RAZ (en pause) |
+| **Minuteur** (`timer`) | temps restant en grand (arrondi au-dessus) ; 5 min au départ, 1 à 99 min | −1 MIN · +1 MIN · START / PAUSE · RAZ |
 | **Système** | CPU et RAM en barres (`sysinfo`) | — |
+
+Ids des autres applets : `profile`, `profiles`, `media`, `clock`, `system` (`Applet::id`,
+`lcd::applet_ids`).
+
+- **Minuteur à zéro** : `Applet::alarm` est appelé à chaque tick pour toutes les applets ; le
+  minuteur répond `true` une fois, le gestionnaire l'affiche (même masqué du cycle), l'écran
+  clignote (2 Hz) et « TERMINÉ » s'affiche jusqu'à une touche L, qui le remet à sa durée réglée.
+  Le temps vient de `LcdContext::mono` (`Instant`), donc testable.
+- **Choix et ordre** : *Paramètres › Clavier G13 › Écran LCD* (interrupteur + ▲▼ par applet, au
+  moins une) → commande `set_lcd_applets` → `Settings::lcd_applets` (`studio.json`, vide = toutes,
+  dans l'ordre par défaut) → `Runtime::set_lcd_applets` → `AppletOrder` partagé, pris au tick
+  suivant (`resolve_order` : ids inconnus ou répétés ignorés, aucun = toutes). BD passe à l'applet
+  suivante de cet ordre ; depuis une applet hors du cycle (liste des profils ouverte par L3,
+  minuteur qui sonne), à la première.
 
 Choisir un profil dans « Profils » le **fixe partout** (`ProfileManager::set_pinned`, le même
 mécanisme que « Tester partout » de G13 Studio, synchronisé par `UiEvent::Pinned`) ; « Auto »
