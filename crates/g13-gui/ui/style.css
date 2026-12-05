@@ -746,6 +746,8 @@ html.overlay .modal { width: 92vw; }
 .applet-row .toggle { flex: 1; padding: 8px 0; }
 .applet-row .ghost.small { width: 32px; padding: 0; }
 .applet-row .ghost.small:disabled { opacity: .25; cursor: default; }
+.applet-tag { font-style: normal; font-size: 10px; letter-spacing: .08em; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0 4px; margin-left: 6px; }
+.applet-err { display: block; font-size: 12px; color: var(--danger, #e5484d); margin-top: 2px; }
 .about p { line-height: 1.55; }
 .about a { color: var(--accent); text-decoration: none; }
 .about a:hover { text-decoration: underline; }

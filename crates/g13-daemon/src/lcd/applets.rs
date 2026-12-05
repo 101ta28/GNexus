@@ -30,7 +30,7 @@ const W: usize = LCD_WIDTH;
 const KEYS_Y: usize = 35;
 
 /// Inverted 9-px header bar with `left` and `right` labels.
-fn header(lcd: &mut G13LcdBuffer, left: &str, right: &str) {
+pub(super) fn header(lcd: &mut G13LcdBuffer, left: &str, right: &str) {
     lcd.draw_text(3, 1, left);
     let rw = G13LcdBuffer::text_width(right, 1);
     lcd.draw_text(W.saturating_sub(rw + 3), 1, right);
@@ -86,7 +86,7 @@ fn mmss(s: f64) -> String {
 pub struct Status;
 
 impl Applet for Status {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "profile"
     }
 
@@ -139,7 +139,7 @@ impl Profiles {
 }
 
 impl Applet for Profiles {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "profiles"
     }
 
@@ -208,7 +208,7 @@ impl Applet for Profiles {
 pub struct Media;
 
 impl Applet for Media {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "media"
     }
 
@@ -276,7 +276,7 @@ fn short_source(s: &str) -> String {
 pub struct Clock;
 
 impl Applet for Clock {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "clock"
     }
 
@@ -334,7 +334,7 @@ impl Stopwatch {
 }
 
 impl Applet for Stopwatch {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "stopwatch"
     }
 
@@ -410,7 +410,7 @@ impl Timer {
 }
 
 impl Applet for Timer {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "timer"
     }
 
@@ -496,7 +496,7 @@ impl Applet for Timer {
 pub struct SystemMon;
 
 impl Applet for SystemMon {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "system"
     }
 

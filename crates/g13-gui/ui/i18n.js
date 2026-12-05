@@ -377,6 +377,15 @@ const TR = {
   "Minuteur": ["Timer", "Timer", "Timer", "Temporizador"],
   "Système": ["System", "System", "Sistema", "Sistema"],
   "Descendre": ["Move down", "Nach unten", "Sposta giù", "Bajar"],
+  "APPLETS LUA": ["LUA APPLETS", "LUA-APPLETS", "APPLET LUA", "APPLETS LUA"],
+  "RECHARGER": ["RELOAD", "NEU LADEN", "RICARICA", "RECARGAR"],
+  "Ajoutez vos propres applets : des scripts <b>.lua</b> à déposer dans ce dossier, puis « Recharger ». Un script ne peut que dessiner sur l'écran et réagir à L1–L4 : il n'a accès ni à vos fichiers, ni au réseau, ni au clavier. N'ajoutez quand même que des scripts de sources de confiance.": [
+    "Add your own applets: <b>.lua</b> scripts to drop into this folder, then “Reload”. A script can only draw on the screen and react to L1–L4: it has no access to your files, the network or the keyboard. Still, only add scripts from sources you trust.",
+    "Eigene Applets hinzufügen: <b>.lua</b>-Skripte in diesen Ordner legen, dann „Neu laden“. Ein Skript kann nur auf den Bildschirm zeichnen und auf L1–L4 reagieren: Es hat keinen Zugriff auf Ihre Dateien, das Netzwerk oder die Tastatur. Fügen Sie trotzdem nur Skripte aus vertrauenswürdigen Quellen hinzu.",
+    "Aggiungi le tue applet: script <b>.lua</b> da mettere in questa cartella, poi «Ricarica». Uno script può solo disegnare sullo schermo e reagire a L1–L4: non ha accesso ai tuoi file, alla rete né alla tastiera. Aggiungi comunque solo script da fonti affidabili.",
+    "Añade tus propios applets: scripts <b>.lua</b> que se colocan en esta carpeta, y luego «Recargar». Un script solo puede dibujar en la pantalla y reaccionar a L1–L4: no tiene acceso a tus archivos, a la red ni al teclado. Aun así, añade solo scripts de fuentes de confianza."],
+  "Applets rechargées": ["Applets reloaded", "Applets neu geladen", "Applet ricaricate", "Applets recargados"],
+  "Applets rechargées : {n} en erreur": ["Applets reloaded: {n} with errors", "Applets neu geladen: {n} mit Fehlern", "Applet ricaricate: {n} con errori", "Applets recargados: {n} con errores"],
   "Gardez au moins une applet": ["Keep at least one applet", "Mindestens ein Applet behalten", "Tieni almeno un'applet", "Deja al menos un applet"],
   "OUVRIR": ["OPEN", "ÖFFNEN", "APRI", "ABRIR"],
   "Les profils sont des fichiers TOML modifiables à la main ; les changements sont appliqués immédiatement. Pour quitter complètement, utilisez « Quitter » dans le menu de l'icône de notification.": [

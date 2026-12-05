@@ -15,7 +15,9 @@
 
 pub mod applets;
 pub mod i18n;
+pub mod lua;
 
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
@@ -90,10 +92,22 @@ pub enum LcdAction {
 }
 
 pub trait Applet: Send {
-    /// Stable identifier, used in the settings (`"clock"`, `"timer"`…).
-    fn id(&self) -> &'static str;
+    /// Stable identifier, used in the settings (`"clock"`, `"timer"`, `"lua:<file>"`…).
+    fn id(&self) -> &str;
     /// Name shown in the banner when the applet is selected (French, see `i18n`).
     fn title(&self) -> &'static str;
+    /// The name in `lang` (built-ins: [`Self::title`] translated).
+    fn label(&self, lang: i18n::Lang) -> String {
+        i18n::tr(lang, self.title()).to_string()
+    }
+    /// The L1–L4 labels in the context's language (built-ins: [`Self::keys`] translated).
+    fn key_labels(&mut self, ctx: &LcdContext<'_>) -> [String; 4] {
+        self.keys().map(|k| i18n::tr(ctx.lang, k).to_string())
+    }
+    /// Why the applet cannot run (a Lua script with an error), if so.
+    fn error(&self) -> Option<&str> {
+        None
+    }
     /// Called at every tick, shown or not: `true` asks to be put on screen now
     /// (the timer reaching zero).
     fn alarm(&mut self, _now: Instant) -> bool {
@@ -137,27 +151,70 @@ pub struct LcdManager {
     lang: i18n::LangCell,
     /// Indices of the applets BD cycles through, in order.
     order: Vec<usize>,
-    order_cell: AppletOrder,
+    /// The ids that order came from (kept to apply it again after a reload).
+    order_ids: Vec<String>,
+    control: LcdApplets,
+    /// Folder of the users' Lua applets (`None`: built-ins only).
+    scripts_dir: Option<PathBuf>,
 }
 
-/// The applets shown and their order, set from any thread (the GUI's settings):
-/// ids of [`Applet::id`]; unknown ids are ignored, none at all = every applet.
+/// One applet, as the settings list it.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct AppletInfo {
+    pub id: String,
+    /// In the LCD's language.
+    pub title: String,
+    /// A user's Lua script (not a built-in applet).
+    pub script: bool,
+    /// Why the script does not run.
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Default)]
+struct Shared {
+    order: Option<Vec<String>>,
+    reload: bool,
+    list: Vec<AppletInfo>,
+}
+
+/// Talks to the LCD manager from any thread (the GUI's settings): which
+/// applets BD shows and in which order (ids of [`Applet::id`]; unknown ids are
+/// ignored, none at all = every applet), reloading the Lua scripts, and the
+/// list of applets. Requests are applied at the next tick.
 #[derive(Debug, Clone, Default)]
-pub struct AppletOrder(Arc<Mutex<Option<Vec<String>>>>);
+pub struct LcdApplets(Arc<Mutex<Shared>>);
 
-impl AppletOrder {
-    pub fn set(&self, ids: Vec<String>) {
-        *self.0.lock().unwrap() = Some(ids);
+impl LcdApplets {
+    pub fn set_order(&self, ids: Vec<String>) {
+        self.0.lock().unwrap().order = Some(ids);
     }
 
-    fn take(&self) -> Option<Vec<String>> {
-        self.0.lock().unwrap().take()
+    /// Read the scripts folder again (added, changed or removed scripts).
+    pub fn reload(&self) {
+        self.0.lock().unwrap().reload = true;
+    }
+
+    /// Every applet: the built-ins, then the scripts (with their errors).
+    pub fn list(&self) -> Vec<AppletInfo> {
+        self.0.lock().unwrap().list.clone()
     }
 }
 
-/// Every applet id, in the default order.
-pub fn applet_ids() -> Vec<&'static str> {
-    applets::all().iter().map(|a| a.id()).collect()
+/// Every built-in applet id, in the default order.
+pub fn applet_ids() -> Vec<String> {
+    applets::all().iter().map(|a| a.id().to_string()).collect()
+}
+
+/// The built-in applets, then one per script of `dir`.
+fn load_applets(dir: Option<&Path>) -> Vec<Box<dyn Applet>> {
+    let mut all = applets::all();
+    all.extend(scripts(dir));
+    all
+}
+
+fn scripts(dir: Option<&Path>) -> Vec<Box<dyn Applet>> {
+    let files = dir.map(lua::scripts_in).unwrap_or_default();
+    files.iter().map(|f| Box::new(lua::LuaApplet::load(f)) as Box<dyn Applet>).collect()
 }
 
 /// `ids` as indices into `applets` (unknown and repeated ids dropped; all when none is left).
@@ -174,19 +231,22 @@ fn resolve_order(applets: &[Box<dyn Applet>], ids: &[String]) -> Vec<usize> {
 }
 
 impl LcdManager {
-    /// `events` must be a fresh [`Engine::subscribe`] receiver.
-    pub fn new(events: Receiver<UiEvent>) -> Self {
+    /// `events` must be a fresh [`Engine::subscribe`] receiver; `scripts_dir`
+    /// holds the users' Lua applets (`<config>/applets`).
+    pub fn new(events: Receiver<UiEvent>, scripts_dir: Option<PathBuf>) -> Self {
         let media: MediaSlot = Arc::new(Mutex::new(None));
         let media_wanted = Arc::new(AtomicBool::new(false));
         let (media_cmd, cmd_rx) = channel();
         spawn_media_thread(media.clone(), media_wanted.clone(), cmd_rx);
         let now = Instant::now();
-        let applets = applets::all();
+        let applets = load_applets(scripts_dir.as_deref());
         let order = (0..applets.len()).collect();
-        Self {
+        let me = Self {
             applets,
             order,
-            order_cell: AppletOrder::default(),
+            order_ids: Vec::new(),
+            control: LcdApplets::default(),
+            scripts_dir,
             current: 0,
             events,
             last: None,
@@ -201,7 +261,25 @@ impl LcdManager {
             sys_next: now,
             mouse_battery: None,
             lang: i18n::LangCell::default(),
-        }
+        };
+        me.publish_list();
+        me
+    }
+
+    /// Update the list the settings show.
+    fn publish_list(&self) {
+        let lang = self.lang.get();
+        let list = self
+            .applets
+            .iter()
+            .map(|a| AppletInfo {
+                id: a.id().to_string(),
+                title: a.label(lang),
+                script: a.id().starts_with("lua:"),
+                error: a.error().map(str::to_string),
+            })
+            .collect();
+        self.control.0.lock().unwrap().list = list;
     }
 
     /// Language of the LCD texts; set from any thread, used from the next frame.
@@ -209,9 +287,9 @@ impl LcdManager {
         self.lang.clone()
     }
 
-    /// Which applets BD shows, and in which order; applied at the next tick.
-    pub fn applet_order(&self) -> AppletOrder {
-        self.order_cell.clone()
+    /// Which applets BD shows and in which order, reloading the scripts, the list.
+    pub fn applets_control(&self) -> LcdApplets {
+        self.control.clone()
     }
 
     /// The applet after the current one in the user's order (the first one when
@@ -265,20 +343,37 @@ impl LcdManager {
     fn show(&mut self, index: usize, ctx: &LcdContext<'_>) {
         self.current = index % self.applets.len();
         self.applets[self.current].on_show(ctx);
-        let title = i18n::tr(ctx.lang, self.applets[self.current].title());
+        let title = self.applets[self.current].label(ctx.lang);
         self.banner = Some((title.to_uppercase(), Instant::now()));
     }
 
     /// Call on the engine thread at every tick.
     pub fn tick(&mut self, engine: &mut Engine, profiles: &mut ProfileManager) {
         let mut redraw = false;
-        // new choice of applets from the settings
-        if let Some(ids) = self.order_cell.take() {
-            self.order = resolve_order(&self.applets, &ids);
+        // requests from the settings: scripts to read again, new choice of applets
+        let (ids, reload) = {
+            let mut c = self.control.0.lock().unwrap();
+            (c.order.take(), std::mem::take(&mut c.reload))
+        };
+        if reload {
+            // the built-ins keep their state (a running stopwatch…), the scripts start over
+            let on_script = self.current >= applets::all().len();
+            self.applets.truncate(applets::all().len());
+            self.applets.extend(scripts(self.scripts_dir.as_deref()));
+            if on_script {
+                self.current = usize::MAX; // shown again below, from the new order
+            }
+        }
+        if ids.is_some() || reload {
+            if let Some(ids) = ids {
+                self.order_ids = ids;
+            }
+            self.order = resolve_order(&self.applets, &self.order_ids);
             if !self.order.contains(&self.current) {
                 let ctx = self.context(engine, profiles);
                 self.show(self.order[0], &ctx);
             }
+            self.publish_list();
             redraw = true;
         }
         // a timer reaching zero comes on screen, even when hidden from the cycle
@@ -359,7 +454,9 @@ impl LcdManager {
         }
         self.next = now + FRAME;
         self.frame += 1;
-        if self.applets[self.current].id() == "system" && now >= self.sys_next {
+        // measured for the System applet and for the scripts (`ctx.cpu`, `ctx.ram`)
+        let id = self.applets[self.current].id();
+        if (id == "system" || id.starts_with("lua:")) && now >= self.sys_next {
             self.sys_next = now + Duration::from_secs(1);
             self.sys.refresh_cpu_usage();
             self.sys.refresh_memory_specifics(MemoryRefreshKind::nothing().with_ram());
@@ -374,7 +471,8 @@ impl LcdManager {
         let mut lcd = G13LcdBuffer::new();
         let applet = &mut self.applets[self.current];
         applet.render(&mut lcd, &ctx);
-        applets::softkeys(&mut lcd, applet.keys().map(|k| i18n::tr(ctx.lang, k)));
+        let keys = applet.key_labels(&ctx);
+        applets::softkeys(&mut lcd, keys.each_ref().map(String::as_str));
         if let Some((text, since)) = &self.banner {
             if since.elapsed() < BANNER {
                 draw_banner(&mut lcd, text);

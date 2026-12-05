@@ -500,26 +500,56 @@ fn get_settings(app: AppHandle, state: State<AppState>) -> SettingsView {
         auto_backup: s.auto_backup,
         auto_backup_keep: s.auto_backup_keep,
         last_backup: state.profiles_dir.as_deref().and_then(backup::last_auto),
-        lcd_applets: lcd_applets(&s.lcd_applets),
+        lcd_applets: lcd_applets(&s.lcd_applets, &known_applets(&state)),
     }
 }
 
-/// `saved` reduced to known applet ids, or every applet when none is left.
-fn lcd_applets(saved: &[String]) -> Vec<String> {
-    let known = g13_daemon::lcd::applet_ids();
+/// Every LCD applet id: the built-ins, then the users' scripts.
+fn known_applets(state: &AppState) -> Vec<String> {
+    match state.runtime.lock().unwrap().as_ref() {
+        Some(rt) => rt.lcd_applet_list().into_iter().map(|a| a.id).collect(),
+        None => g13_daemon::lcd::applet_ids(),
+    }
+}
+
+/// `saved` reduced to `known` ids, or every applet when none is left.
+fn lcd_applets(saved: &[String], known: &[String]) -> Vec<String> {
     let mut ids: Vec<String> = Vec::new();
     for id in saved {
-        if known.contains(&id.as_str()) && !ids.contains(id) {
+        if known.contains(id) && !ids.contains(id) {
             ids.push(id.clone());
         }
     }
-    if ids.is_empty() { known.into_iter().map(String::from).collect() } else { ids }
+    if ids.is_empty() { known.to_vec() } else { ids }
+}
+
+/// Every LCD applet for the settings: built-ins and scripts (title, error).
+#[tauri::command]
+fn lcd_applet_list(state: State<AppState>) -> Vec<g13_daemon::lcd::AppletInfo> {
+    state.runtime.lock().unwrap().as_ref().map(|rt| rt.lcd_applet_list()).unwrap_or_default()
+}
+
+/// Read the Lua applets again; the list is up to date a moment later.
+#[tauri::command]
+fn reload_lcd_applets(state: State<AppState>) {
+    if let Some(rt) = state.runtime.lock().unwrap().as_ref() {
+        rt.reload_lcd_applets();
+    }
+}
+
+/// Open the folder of the Lua applets (created if needed).
+#[tauri::command]
+fn open_applets_dir(app: AppHandle, state: State<AppState>) -> Result<(), String> {
+    let dir = state.runtime.lock().unwrap().as_ref().and_then(|rt| rt.lcd_scripts_dir().map(PathBuf::from));
+    let dir = dir.ok_or("aucun dossier de configuration")?;
+    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    app.opener().open_path(dir.display().to_string(), None::<&str>).map_err(|e| e.to_string())
 }
 
 /// The LCD applets the round button cycles through, in order (at least one).
 #[tauri::command]
 fn set_lcd_applets(state: State<AppState>, ids: Vec<String>) -> Result<(), String> {
-    let ids = lcd_applets(&ids);
+    let ids = lcd_applets(&ids, &known_applets(&state));
     if let Some(rt) = state.runtime.lock().unwrap().as_ref() {
         rt.set_lcd_applets(ids.clone());
     }
@@ -1484,6 +1514,9 @@ fn main() {
             revert_mouse,
             set_language,
             set_lcd_applets,
+            lcd_applet_list,
+            reload_lcd_applets,
+            open_applets_dir,
             ui_language,
             export_config,
             import_config,

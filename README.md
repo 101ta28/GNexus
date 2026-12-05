@@ -41,7 +41,7 @@ It runs in the notification area, needs no Logitech software, and keeps working 
 - Three banks (M1–M3) with their own backlight colour, profiles per application (switched automatically with the game in the foreground)
 - Macros: editor, library, recording with the RECORD (MR) key
 - Stick as four keys, or as the analog stick of a virtual Xbox 360 controller
-- LCD screen applets: clock, system monitor, now playing (media controls), profile picker
+- LCD screen applets: clock, stopwatch, timer, system monitor, now playing (media controls), profile picker; choose and order them, and **write your own in Lua** ([guide](docs/APPLETS.md))
 - In-game overlay to edit keys without leaving the game
 - Import / export of Logitech Gaming Software profiles (`.xml`)
 

@@ -782,14 +782,24 @@ for (const id of ["#set-autostart", "#set-minimized", "#set-tray", "#set-overlay
 const APPLETS = [["profile", "Profil actif"], ["profiles", "Liste des profils"], ["media", "Média"], ["clock", "Horloge"],
   ["stopwatch", "Chronomètre"], ["timer", "Minuteur"], ["system", "Système"]];
 let appletRows = []; // [{ id, on }]
-function fillApplets(shown) {
-  const on = (shown && shown.length ? shown : APPLETS.map(([id]) => id)).filter((id) => APPLETS.some(([a]) => a === id));
+let appletInfo = []; // from the back end: [{ id, title, script, error }]
+async function fillApplets(shown) {
+  try { appletInfo = await invoke("lcd_applet_list"); } catch { appletInfo = []; }
+  if (!appletInfo.length) appletInfo = APPLETS.map(([id]) => ({ id, title: "", script: false, error: null }));
+  const known = appletInfo.map((a) => a.id);
+  const on = (shown && shown.length ? shown : known).filter((id) => known.includes(id));
   appletRows = [...on.map((id) => ({ id, on: true })),
-    ...APPLETS.filter(([id]) => !on.includes(id)).map(([id]) => ({ id, on: false }))];
+    ...known.filter((id) => !on.includes(id)).map((id) => ({ id, on: false }))];
   renderApplets();
 }
 function renderApplets() {
-  const name = (id) => t(APPLETS.find(([a]) => a === id)[1]);
+  const info = (id) => appletInfo.find((a) => a.id === id) || { title: id };
+  const name = (id) => {
+    const builtIn = APPLETS.find(([a]) => a === id);
+    const a = info(id);
+    return builtIn ? t(builtIn[1])
+      : `${esc(a.title)} <em class="applet-tag">LUA</em>${a.error ? `<small class="applet-err">${esc(a.error)}</small>` : ""}`;
+  };
   $("#set-applets").innerHTML = appletRows.map((r, i) => `<div class="applet-row">
       <label class="toggle"><input type="checkbox" data-i="${i}" ${r.on ? "checked" : ""}><i></i><span>${name(r.id)}</span></label>
       <button class="ghost small" data-move="-1" data-i="${i}" ${i === 0 ? "disabled" : ""} title="${t("Monter")}">▲</button>
@@ -810,6 +820,25 @@ $("#set-applets").addEventListener("change", (e) => {
   }
   appletRows[i].on = e.target.checked;
   writeApplets();
+});
+$("#set-applets-dir").addEventListener("click", () => invoke("open_applets_dir").catch((e) => toast(String(e), true)));
+$("#set-applets-reload").addEventListener("click", async () => {
+  try {
+    await invoke("reload_lcd_applets");
+    await new Promise((r) => setTimeout(r, 400)); // read at the next engine tick
+    const shown = appletRows.filter((r) => r.on).map((r) => r.id);
+    const before = appletInfo.map((a) => a.id);
+    await fillApplets(null);
+    // keep the user's choice; scripts that just appeared are shown at the end
+    const added = appletInfo.map((a) => a.id).filter((id) => !before.includes(id));
+    const known = appletInfo.map((a) => a.id);
+    const on = [...shown.filter((id) => known.includes(id)), ...added];
+    appletRows = [...on.map((id) => ({ id, on: true })), ...known.filter((id) => !on.includes(id)).map((id) => ({ id, on: false }))];
+    renderApplets();
+    writeApplets();
+    const errors = appletInfo.filter((a) => a.error).length;
+    toast(errors ? t("Applets rechargées : {n} en erreur", { n: errors }) : t("Applets rechargées"), errors > 0);
+  } catch (e) { toast(String(e), true); }
 });
 $("#set-applets").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-move]");

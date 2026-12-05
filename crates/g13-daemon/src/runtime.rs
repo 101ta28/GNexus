@@ -74,7 +74,9 @@ pub struct Runtime {
     requests: Sender<Request>,
     profiles_dir: Option<PathBuf>,
     lcd_lang: crate::lcd::i18n::LangCell,
-    lcd_order: crate::lcd::AppletOrder,
+    lcd_applets: crate::lcd::LcdApplets,
+    /// Folder of the users' Lua applets (`<config>/applets`).
+    lcd_scripts: Option<PathBuf>,
     engine: Option<JoinHandle<()>>,
     hid: Option<JoinHandle<()>>,
     mouse: Option<(Sender<MouseCommand>, JoinHandle<()>)>,
@@ -124,9 +126,10 @@ impl Runtime {
         );
         let mut engine = Engine::new(injector.clone(), cmd_tx, profile);
         engine.set_overlay_key(opts.overlay_key);
-        let mut lcd = LcdManager::new(engine.subscribe());
+        let lcd_scripts = profiles_dir.as_deref().and_then(Path::parent).map(|d| d.join("applets"));
+        let mut lcd = LcdManager::new(engine.subscribe(), lcd_scripts.clone());
         let lcd_lang = lcd.language();
-        let lcd_order = lcd.applet_order();
+        let lcd_applets = lcd.applets_control();
         let ui = engine.subscribe();
         engine.emit(UiEvent::ActiveProfile(profiles.active_id().to_string()));
 
@@ -202,7 +205,8 @@ impl Runtime {
                 requests: req_tx,
                 profiles_dir,
                 lcd_lang,
-                lcd_order,
+                lcd_applets,
+                lcd_scripts,
                 engine: Some(engine_thread),
                 hid: Some(hid),
                 mouse,
@@ -248,10 +252,25 @@ impl Runtime {
         }
     }
 
-    /// The LCD applets BD cycles through, in order (ids of `lcd::applet_ids`);
+    /// The LCD applets BD cycles through, in order (ids of [`Self::lcd_applet_list`]);
     /// empty = all of them. Applied at the next tick.
     pub fn set_lcd_applets(&self, ids: Vec<String>) {
-        self.lcd_order.set(ids);
+        self.lcd_applets.set_order(ids);
+    }
+
+    /// Every LCD applet (built-ins, then the users' Lua scripts with their errors).
+    pub fn lcd_applet_list(&self) -> Vec<crate::lcd::AppletInfo> {
+        self.lcd_applets.list()
+    }
+
+    /// Read the Lua scripts again (at the next tick).
+    pub fn reload_lcd_applets(&self) {
+        self.lcd_applets.reload();
+    }
+
+    /// Folder of the users' Lua applets (it may not exist yet).
+    pub fn lcd_scripts_dir(&self) -> Option<&Path> {
+        self.lcd_scripts.as_deref()
     }
 
     /// Flag that stops everything when set (e.g. from a Ctrl+C handler).

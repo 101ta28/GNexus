@@ -41,7 +41,7 @@ Il tourne dans la zone de notification, sans logiciel Logitech, et fonctionne sa
 - Trois banques (M1 à M3) avec leur couleur de rétroéclairage, profils par application (changés automatiquement selon le jeu au premier plan)
 - Macros : éditeur, bibliothèque, enregistrement avec la touche RECORD (MR)
 - Stick en quatre touches, ou joystick analogique d'une manette Xbox 360 virtuelle
-- Applets de l'écran LCD : horloge, moniteur système, lecture en cours (commandes média), choix du profil
+- Applets de l'écran LCD : horloge, chronomètre, minuteur, moniteur système, lecture en cours (commandes média), choix du profil ; choix et ordre des applets, et **vos propres applets en Lua** ([guide, en anglais](docs/APPLETS.md))
 - Overlay en jeu pour modifier les touches sans quitter le jeu
 - Import / export des profils Logitech Gaming Software (`.xml`)
 

@@ -75,6 +75,7 @@ crates/
       mod.rs                  LcdManager (sélection L1–L4, bandeau, thread média, rendu ≤ 4 Hz)
       applets.rs              Profil · Profils · Média · Horloge · Chrono · Minuteur · Système
       i18n.rs                 textes du LCD (fr, en, de, it, es), langue de l'interface
+      lua.rs                  applets des utilisateurs : scripts Luau en bac à sable (+ lua/tests.rs)
     src/platform/
       mod.rs                  traits + fabriques default_*()
       mock.rs                 RecordingInjector (--dry-run, tests), watchers nuls
@@ -294,10 +295,38 @@ Ids des autres applets : `profile`, `profiles`, `media`, `clock`, `system` (`App
   Le temps vient de `LcdContext::mono` (`Instant`), donc testable.
 - **Choix et ordre** : *Paramètres › Clavier G13 › Écran LCD* (interrupteur + ▲▼ par applet, au
   moins une) → commande `set_lcd_applets` → `Settings::lcd_applets` (`studio.json`, vide = toutes,
-  dans l'ordre par défaut) → `Runtime::set_lcd_applets` → `AppletOrder` partagé, pris au tick
+  dans l'ordre par défaut) → `Runtime::set_lcd_applets` → `LcdApplets` partagé, pris au tick
   suivant (`resolve_order` : ids inconnus ou répétés ignorés, aucun = toutes). BD passe à l'applet
   suivante de cet ordre ; depuis une applet hors du cycle (liste des profils ouverte par L3,
   minuteur qui sonne), à la première.
+
+### Applets Lua (des utilisateurs)
+
+Guide public de l'API : [APPLETS.md](APPLETS.md), exemples dans `docs/applets/` (testés par
+`the_documented_examples_run`).
+
+- **Où** : `<config>/applets/*.lua` (`%APPDATA%\g13d\config\applets`, `~/.config/g13d/applets`),
+  à côté de `profiles/` ; 32 scripts au plus, par ordre de nom, 256 Ko chacun. Id `lua:<nom du
+  fichier>`. Chargés par `LcdManager::new` ; *Recharger* (`reload_lcd_applets` →
+  `LcdApplets::reload`) relit le dossier au tick suivant : les applets intégrées gardent leur état
+  (chrono en marche), les scripts repartent de zéro, l'ordre choisi est réappliqué.
+- **Script** (`lcd/lua.rs`, crate `mlua` avec Luau, `send`) : le fichier finit par
+  `return { title, keys, key, draw }`. `LuaApplet` implémente `Applet` (`label` : titre simple ou par
+  langue ; `key_labels` : table ou fonction ; `on_key` → `key(k, ctx)` ; `render` → `draw(lcd, ctx)`
+  sur un `Canvas` (userdata autour d'un `G13LcdBuffer`, coordonnées bornées à 0–255), copié ensuite).
+  `ctx` : heure, date, `ms`, `frame`, langue, profil, menu, jeu, CPU / RAM (mesurés aussi quand une
+  applet Lua est affichée), batterie de la souris.
+- **Bac à sable** : un état Luau par script, `Lua::sandbox(true)` (bibliothèque standard en lecture
+  seule), `require`, `load`, `loadstring`, `dofile`, `getfenv` / `setfenv`, `collectgarbage`, `debug`
+  retirés ; `print` → journal. Rien d'autre n'est exposé : ni fichiers, ni réseau, ni processus, ni
+  injection de touches. Limites : 4 Mo (`set_memory_limit`), 30 ms par appel et 250 ms au chargement
+  (`set_interrupt` compare une échéance partagée, vérifiée aux appels et aux boucles). Une erreur
+  arrête le script (`State::Failed`) : son message s'affiche sur l'écran et dans la liste des
+  paramètres (`AppletInfo::error`), jusqu'au prochain rechargement.
+- **Interface** : *Paramètres › Clavier G13 › Écran LCD* liste aussi les scripts (badge LUA, erreur
+  en rouge, titre échappé : il vient d'un tiers) ; *Ouvrir le dossier* (`open_applets_dir`, créé au
+  besoin), *Recharger* (les nouveaux scripts sont ajoutés, affichés, à la fin de l'ordre).
+  `lcd_applet_list` donne `Runtime::lcd_applet_list`. Aucun script n'est installé automatiquement.
 
 Choisir un profil dans « Profils » le **fixe partout** (`ProfileManager::set_pinned`, le même
 mécanisme que « Tester partout » de G13 Studio, synchronisé par `UiEvent::Pinned`) ; « Auto »

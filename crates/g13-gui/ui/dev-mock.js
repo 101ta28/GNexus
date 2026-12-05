@@ -67,6 +67,12 @@
     delete_profile: ({ id }) => { delete profiles[id]; },
     get_settings: () => settings,
     set_lcd_applets: ({ ids }) => { settings.lcd_applets = ids; },
+    lcd_applet_list: () => [["profile", "Profil"], ["profiles", "Profils"], ["media", "Média"], ["clock", "Horloge"], ["stopwatch", "Chrono"], ["timer", "Minuteur"], ["system", "Système"]]
+      .map(([id, title]) => ({ id, title, script: false, error: null }))
+      .concat([{ id: "lua:counter", title: "Counter", script: true, error: null },
+        { id: "lua:broken", title: "broken", script: true, error: "broken.lua:3: attempt to call a nil value" }]),
+    reload_lcd_applets: () => {},
+    open_applets_dir: () => {},
     set_settings: (a) => { settings = { ...settings, autostart: a.autostart, start_minimized: a.startMinimized, close_to_tray: a.closeToTray, overlay_key: a.overlayKey, overlay_position: a.overlayPosition, auto_backup: a.autoBackup, auto_backup_keep: a.autoBackupKeep }; },
     backup_now: () => (settings.last_backup = "2026-10-17 15:30"),
     close_overlay: () => {},
