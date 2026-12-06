@@ -24,6 +24,15 @@ pub fn available() -> PlatformResult {
     Client::connect().map(drop).map_err(err)
 }
 
+/// Only a missing bus can be remedied by installing the bundled driver.
+pub fn bus_present() -> PlatformResult<bool> {
+    match Client::connect() {
+        Ok(_) => Ok(true),
+        Err(vigem_client::Error::BusNotFound) => Ok(false),
+        Err(e) => Err(err(e)),
+    }
+}
+
 /// One virtual controller, plugged in on the first update.
 #[derive(Default)]
 pub struct VigemPad {

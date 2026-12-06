@@ -56,6 +56,8 @@ pub enum Request {
     /// Re-read the profile directory now (after the GUI saved a file)
     /// instead of waiting for the next periodic scan.
     RescanProfiles,
+    /// Retry the active profile's output after the gamepad driver was installed.
+    RetryGamepad,
     /// Profile edited in the GUI: active on the G13 while the GUI window
     /// has the focus (`None` = back to normal auto-switching).
     Preview(Option<String>),
@@ -177,6 +179,7 @@ impl Runtime {
                     while let Ok(req) = req_rx.try_recv() {
                         match req {
                             Request::RescanProfiles => profiles.rescan(e),
+                            Request::RetryGamepad => e.sync_pad(),
                             Request::Preview(id) => profiles.set_preview(id),
                             Request::SetOverlayKey(k) => e.set_overlay_key(k),
                             Request::Pin(id) => profiles.set_pinned(id),

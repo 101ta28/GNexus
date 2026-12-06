@@ -389,8 +389,11 @@ clic ni dans les 150 ms qui suivent (`STICK_CLICK_GRACE`).
 ## Mode manette (stick analogique)
 
 `[stick] mode = "gamepad"` : le stick du G13 devient le joystick d'une **manette Xbox 360 virtuelle**
-(XInput), vue par les jeux comme une vraie manette. Pilote **ViGEmBus** requis (installé à part ;
-G13 Studio prévient s'il manque). Les touches G peuvent aussi recevoir des boutons de manette
+(XInput), vue par les jeux comme une vraie manette. Sous Windows, le paquet NSIS contient
+l’[installateur signé ViGEmBus 1.22.0](https://github.com/nefarius/ViGEmBus/releases/tag/v1.22.0)
+et sa licence BSD-3-Clause (`deploy/windows/ViGEmBus/`). Quand le pilote manque, la page G13
+propose de lancer cet installateur local. G Nexus vérifie son SHA-256 avant de le lancer.
+Les touches G peuvent aussi recevoir des boutons de manette
 (onglet MANETTE du sélecteur, `G1 = { pad = "A" }` : A B X Y, LB RB, LT RT en appui complet,
 Back Start, LS RS = clics des sticks, Up Down Left Right = croix), dans n'importe quel mode du stick.
 
@@ -408,8 +411,8 @@ Back Start, LS RS = clics des sticks, Up Down Left Right = croix), dans n'import
   manette fantôme avec un profil clavier. Changement de profil, débranchement et arrêt relâchent
   tous les boutons avant de débrancher (invariant « aucune touche bloquée »).
 - Si ViGEmBus est absent ou refuse, un seul avertissement (`UiEvent::GamepadError` → message dans
-  G13 Studio) et pas de nouvel essai avant la prochaine connexion / bascule de profil, pour ne pas
-  ralentir le thread moteur à chaque mouvement du stick.
+  G Nexus). Le moteur réessaie après installation du pilote, reconnexion du G13 ou changement de
+  profil, ce qui évite de ralentir le thread moteur à chaque mouvement du stick.
 - Vérifié sur la machine de dev : `cargo test -p g13-daemon vigem -- --ignored` fait apparaître
   « Contrôleur XBOX 360 pour Windows » dans le Gestionnaire de périphériques, puis le retire.
 

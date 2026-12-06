@@ -18,6 +18,8 @@ mod i18n;
 mod library;
 mod profiles_io;
 mod settings;
+#[cfg(windows)]
+mod vigem_setup;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -1052,10 +1054,25 @@ fn close_conflicting_software() -> Vec<conflicts::Conflict> {
     conflicts::close_all()
 }
 
-/// Can the stick act as a virtual Xbox 360 controller? Err = why not.
+/// False means Windows needs the bundled driver; other failures are reported as errors.
 #[tauri::command]
-fn gamepad_status() -> Result<(), String> {
-    g13_daemon::platform::virtual_gamepad_available().map_err(|e| e.detail())
+fn gamepad_status() -> Result<bool, String> {
+    #[cfg(windows)]
+    return g13_daemon::platform::windows::gamepad::bus_present().map_err(|e| e.detail());
+    #[cfg(not(windows))]
+    g13_daemon::platform::virtual_gamepad_available().map(|()| true).map_err(|e| e.detail())
+}
+
+#[cfg(windows)]
+#[tauri::command]
+async fn install_gamepad_driver(app: AppHandle, state: State<'_, AppState>) -> Result<&'static str, String> {
+    let resources = app.path().resource_dir().map_err(|e| e.to_string())?;
+    let outcome = tauri::async_runtime::spawn_blocking(move || vigem_setup::install(&resources))
+        .await.map_err(|e| e.to_string())??;
+    if outcome == "ready" {
+        state.request(Request::RetryGamepad);
+    }
+    Ok(outcome)
 }
 
 /// Register G Nexus to start with the session. Linux: the plugin writes the path unquoted in
@@ -1479,6 +1496,8 @@ fn main() {
             detected_apps,
             pick_exe,
             gamepad_status,
+            #[cfg(windows)]
+            install_gamepad_driver,
             get_mouse,
             get_headset,
             set_headset_sidetone,

@@ -122,6 +122,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 .banner svg { width: 20px; height: 20px; flex: none; color: #ffb648; }
 .banner span { flex: 1; }
 .banner .ghost { border-color: #ffb648; color: #ffb648; flex: none; }
+body.mouse-mode #gamepad-setup, body.headset-mode #gamepad-setup { display: none; }
 
 .scope-bar { display: flex; align-items: center; gap: 10px; padding: 7px 22px; font-size: 13px; color: var(--muted);
   border-bottom: 1px solid rgba(255, 255, 255, .04); min-height: 38px; }

@@ -570,7 +570,7 @@ impl Engine {
     // ---- virtual gamepad ----------------------------------------------------------
 
     /// Plug the virtual gamepad in when the profile needs it, unplug it otherwise.
-    fn sync_pad(&mut self) {
+    pub(crate) fn sync_pad(&mut self) {
         self.pad_failed = false;
         if self.connected && self.profile.uses_pad() {
             self.push_pad();

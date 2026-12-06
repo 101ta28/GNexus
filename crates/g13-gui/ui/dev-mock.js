@@ -21,6 +21,7 @@
     notepad: { name: "Bloc-notes", rules: [{ exe: "notepad.exe" }], banks: { M1: { color: "#0000FF", G1: "F5" }, M2: {}, M3: {} }, macros: {} },
   };
   const q = new URLSearchParams(location.search);
+  let gamepadReady = !q.has("noGamepadDriver");
   let settings = { autostart: false, start_minimized: true, close_to_tray: true, overlay_key: "G25", profiles_dir: "C:\\Users\\…\\g13d\\config\\profiles",
     language: q.get("lang"), keyboard_layout: q.get("kb") };
   const listeners = [];
@@ -80,7 +81,8 @@
     app_version: () => "0.18.0",
     open_link: ({ which }) => { console.log("open_link", which); },
     key_names: () => { throw "not available in the mock"; },
-    gamepad_status: () => null,
+    gamepad_status: () => gamepadReady,
+    install_gamepad_driver: () => { gamepadReady = true; return "ready"; },
     set_language: ({ language, keyboardLayout }) => {
       const u = new URL(location.href);
       u.searchParams.set("lang", language || ""); u.searchParams.set("kb", keyboardLayout || "");

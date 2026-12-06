@@ -124,6 +124,7 @@ async function loadEdit(id) {
     if (!OVERLAY) invoke("set_preview", { id }).catch(() => {});
     if (!document.body.classList.contains("mouse-mode") && !document.body.classList.contains("headset-mode")) $("#ov-name").textContent = dto.name || id;
     render();
+    if (!ON_LINUX && !OVERLAY) checkGamepad();
   } catch (e) {
     toast(t("Profil illisible : {e}", { e }), true);
   }
@@ -942,22 +943,50 @@ $("#stick-mode").addEventListener("click", (e) => {
   const b = e.target.closest(".pill-btn");
   if (!b || !S.dto) return;
   const mode = b.dataset.mode;
-  if (mode === stickCfg().mode) return;
+  if (mode === stickCfg().mode) {
+    if (mode === "gamepad") checkGamepad();
+    return;
+  }
   // a gamepad stick wants a small dead zone, keys a large one: swap the defaults
   const dz = stickCfg().deadzone;
   const deadzone = mode === "gamepad" && dz === 35 ? 15 : mode === "keys" && dz === 15 ? 35 : dz;
   setStick({ mode, deadzone }, mode === "gamepad" ? t("Stick en mode manette (joystick analogique)") : t("Stick en mode clavier"));
-  if (mode === "gamepad") checkGamepad();
+  checkGamepad();
 });
 
-/** Warn when the virtual gamepad cannot be created (ViGEmBus missing). */
+let gamepadCheck = 0;
 async function checkGamepad() {
-  try { await invoke("gamepad_status"); }
-  catch (e) {
-    toast(ON_LINUX ? t("Mode manette indisponible : {e}", { e })
-      : t("Mode manette indisponible : {e}. Installez le pilote ViGEmBus (github.com/nefarius/ViGEmBus).", { e }), true);
+  const check = ++gamepadCheck;
+  const banner = $("#gamepad-setup");
+  if (stickCfg().mode !== "gamepad") {
+    banner.classList.add("hidden");
+    return;
+  }
+  try {
+    const ready = await invoke("gamepad_status");
+    if (check === gamepadCheck) banner.classList.toggle("hidden", ready || ON_LINUX);
+  } catch (e) {
+    if (check !== gamepadCheck) return;
+    banner.classList.add("hidden");
+    toast(t("Mode manette indisponible : {e}", { e }), true);
   }
 }
+
+$("#gamepad-install").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const result = await invoke("install_gamepad_driver");
+    if (result === "ready") toast(t("Le pilote de la manette est prêt."));
+    if (result === "restart") toast(t("Redémarrez Windows pour activer le pilote."));
+    if (result === "unavailable") toast(t("Le pilote est toujours indisponible après l’installation."), true);
+  } catch (e) {
+    toast(t("Mode manette indisponible : {e}", { e }), true);
+  } finally {
+    button.disabled = false;
+    await checkGamepad();
+  }
+});
 $("#btn-dup").addEventListener("click", async () => {
   if (!S.dto) return;
   const name = await ask(t("DUPLIQUER LE PROFIL"), t("{name} (copie)", { name: S.dto.name }));

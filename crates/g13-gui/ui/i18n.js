@@ -982,11 +982,13 @@ const TR = {
   "Stick en mode clavier": ["Stick in keyboard mode", "Stick im Tastaturmodus", "Stick in modalità tastiera", "Stick en modo teclado", "スティックをキーボードモードに切り替えました"],
   "Stick → joystick gauche": ["Stick → left stick", "Stick → linker Stick", "Stick → levetta sinistra", "Stick → joystick izquierdo", "スティック → 左スティック"],
   "Stick → joystick droit": ["Stick → right stick", "Stick → rechter Stick", "Stick → levetta destra", "Stick → joystick derecho", "スティック → 右スティック"],
-  "Mode manette indisponible : {e}. Installez le pilote ViGEmBus (github.com/nefarius/ViGEmBus).": [
-    "Gamepad mode unavailable: {e}. Install the ViGEmBus driver (github.com/nefarius/ViGEmBus).",
-    "Gamepad-Modus nicht verfügbar: {e}. Installieren Sie den ViGEmBus-Treiber (github.com/nefarius/ViGEmBus).",
-    "Modalità controller non disponibile: {e}. Installa il driver ViGEmBus (github.com/nefarius/ViGEmBus).",
-    "Modo mando no disponible: {e}. Instala el controlador ViGEmBus (github.com/nefarius/ViGEmBus).", "ゲームパッドモードを使用できません（{e}）。ViGEmBus ドライバーをインストールしてください（github.com/nefarius/ViGEmBus）。"],
+  "Le mode manette nécessite le pilote ViGEmBus fourni avec G Nexus.": [
+    "Gamepad mode requires the ViGEmBus driver included with G Nexus.", "Der Gamepad-Modus benötigt den mit G Nexus gelieferten ViGEmBus-Treiber.",
+    "La modalità controller richiede il driver ViGEmBus incluso con G Nexus.", "El modo mando requiere el controlador ViGEmBus incluido con G Nexus.", "ゲームパッドモードには、G Nexus に同梱の ViGEmBus ドライバーが必要です。"],
+  "Installer le pilote": ["Install driver", "Treiber installieren", "Installa driver", "Instalar controlador", "ドライバーをインストール"],
+  "Le pilote de la manette est prêt.": ["The gamepad driver is ready.", "Der Gamepad-Treiber ist bereit.", "Il driver del controller è pronto.", "El controlador del mando está listo.", "ゲームパッドを使用できます。"],
+  "Redémarrez Windows pour activer le pilote.": ["Restart Windows to enable the driver.", "Starten Sie Windows neu, um den Treiber zu aktivieren.", "Riavvia Windows per attivare il driver.", "Reinicia Windows para activar el controlador.", "Windows を再起動するとドライバーが有効になります。"],
+  "Le pilote est toujours indisponible après l’installation.": ["The driver is still unavailable after setup.", "Der Treiber ist nach der Installation weiterhin nicht verfügbar.", "Il driver non è disponibile dopo l’installazione.", "El controlador sigue sin estar disponible tras la instalación.", "セットアップが終了しましたが、ドライバーを使用できません。"],
   // ---- About ------------------------------------------------------------------------------
   "À PROPOS": ["ABOUT", "ÜBER", "INFORMAZIONI", "ACERCA DE", "このアプリについて"],
   "version {v}": ["version {v}", "Version {v}", "versione {v}", "versión {v}", "バージョン {v}"],

@@ -64,7 +64,7 @@ Installers are attached to each [release](../../releases): Windows installer, Li
 
 1. Run the installer (`G Nexus_x.y.z_x64-setup.exe`). WebView2 is required (included in Windows 11).
 2. Close Logitech Gaming Software: it captures the G13's keys. Keep G HUB closed while G Nexus drives the mouse or the headset.
-3. Optional: the [ViGEmBus](https://github.com/nefarius/ViGEmBus) driver for the stick's gamepad mode.
+3. For 360° movement, select **Gamepad** under **Stick mode** on the G13 page, then select **Left**. If the driver is missing, click **Install driver** and follow the included ViGEmBus setup. Windows may ask for administrator permission.
 4. The equalizer is installed from the Headset page (Windows asks for administrator rights once).
 
 ### Linux
@@ -108,3 +108,5 @@ It talks to the devices with their own protocols (HID, HID++ 2.0); use it at you
 ## License
 
 Licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT), at your option.
+
+The bundled ViGEmBus setup is distributed under its own [BSD 3-Clause license](deploy/windows/ViGEmBus/LICENSE.txt).

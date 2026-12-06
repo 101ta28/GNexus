@@ -64,7 +64,7 @@ Les installateurs sont joints à chaque [version publiée](../../releases) : ins
 
 1. Lancez l'installateur (`G Nexus_x.y.z_x64-setup.exe`). WebView2 est nécessaire (présent dans Windows 11).
 2. Fermez Logitech Gaming Software : il capte les touches du G13. Gardez G HUB fermé pendant que G Nexus pilote la souris ou le casque.
-3. Facultatif : le pilote [ViGEmBus](https://github.com/nefarius/ViGEmBus) pour le mode manette du stick.
+3. Pour un déplacement à 360°, choisissez **Manette** dans **Mode stick** sur la page G13, puis **Gauche**. Si le pilote manque, cliquez sur **Installer le pilote** et suivez les étapes de l’installateur ViGEmBus fourni. Windows peut demander les droits administrateur.
 4. L'égaliseur s'installe depuis la page Casque (Windows demande une fois les droits administrateur).
 
 ### Linux
@@ -108,3 +108,5 @@ Il dialogue avec les appareils par leurs propres protocoles (HID, HID++ 2.0) ; u
 ## Licence
 
 Au choix : [licence Apache 2.0](LICENSE-APACHE) ou [licence MIT](LICENSE-MIT).
+
+L’installateur ViGEmBus fourni est distribué sous sa [licence BSD à 3 clauses](deploy/windows/ViGEmBus/LICENSE.txt).
