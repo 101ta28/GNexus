@@ -258,6 +258,13 @@ NSIS dans `<target-dir>/release/bundle/nsis/G13 Studio_<version>_x64-setup.exe`.
 utilisateur (`%LOCALAPPDATA%\G13 Studio`, sans droits administrateur), menu Démarrer, désinstallation
 dans « Applications installées » ; les profils (`%APPDATA%\g13d\config\profiles`) ne sont pas touchés.
 
+**Dépendances de l'exécutable** : uniquement des DLL de Windows et `WebView2Loader.dll` (installée à
+côté). Luau (applets Lua) est du C++ : avec la chaîne GNU il réclamait `libstdc++-6.dll` de MinGW,
+absente chez les utilisateurs (la 1.3.0 ne démarrait pas). `.cargo/config.toml` la lie en statique
+(`CXXSTDLIB_x86_64-pc-windows-gnu = "static=stdc++"` + `-L` vers le `lib` de MinGW de la machine de
+compilation, à adapter sur une autre machine). À vérifier avant chaque publication :
+`objdump -p "G Nexus.exe" | grep "DLL Name"` ne doit lister ni `libstdc++`, ni `libgcc`, ni `libwinpthread`.
+
 Comportement de la version release :
 - pas de console ; journal dans `%APPDATA%\g13d\config\studio.log` (réécrit à chaque lancement) ;
 - « Lancer au démarrage » : l'entrée est réenregistrée à chaque lancement pour pointer vers l'exe
