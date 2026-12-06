@@ -4,7 +4,7 @@
 # Local build (before the release exists): see deploy/linux/arch/README.md.
 
 pkgname=gnexus
-pkgver=1.3.0
+pkgver=1.3.1
 pkgrel=1
 pkgdesc="Replaces Logitech Gaming Software / G HUB for the G13, G502 X PLUS and PRO X Wireless"
 arch=('x86_64')
@@ -22,7 +22,7 @@ install=gnexus.install
 options=('!lto' '!debug')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 # Run `updpkgsums` once the release archive is on GitHub.
-sha256sums=('acfe3ff8405bd1deea136c3fd1d584bdeb3d1b7ad84435b35601c13d54e1d817')
+sha256sums=('SKIP')
 
 prepare() {
     cd "$_srcdir"
