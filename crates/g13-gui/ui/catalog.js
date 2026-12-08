@@ -90,13 +90,14 @@ const LANG_LAYOUT = { fr: "azerty", en: "us", de: "qwertz", it: "it", es: "es", 
 const WORD_CODES = ["Escape", "Insert", "Delete", "Home", "End", "PageUp", "PageDown", "PrintScreen", "ScrollLock", "Pause",
   "NumLock", "Enter", "Space", "CapsLock", "LeftCtrl", "RightCtrl", "LeftShift", "RightShift", "LeftAlt", "RightAlt",
   "LeftMeta", "RightMeta", "Menu"];
+// Japanese and English use the same key legends, independently of the selected layout.
+const EN_KEY_WORDS = ["Esc", "Ins", "Del", "Home", "End", "PgUp", "PgDn", "PrtSc", "ScrLk", "Pause", "NumLk", "Enter", "Space",
+  "Caps", "Ctrl", "R Ctrl", "Shift", "R Shift", "Alt", "R Alt", "Win", "R Win", "Menu", "Num"];
 const KEY_WORDS = {
-  ja: ["Esc", "Ins", "Del", "Home", "End", "PgUp", "PgDn", "PrtSc", "ScrLk", "Pause", "NumLk", "Enter", "スペース",
-    "Caps", "Ctrl", "右Ctrl", "Shift", "右Shift", "Alt", "右Alt", "Win", "右Win", "メニュー", "テンキー"],
+  ja: EN_KEY_WORDS,
   fr: ["Échap", "Inser", "Suppr", "Début", "Fin", "Pg↑", "Pg↓", "Impr", "Défil", "Pause", "VerrNum", "Entrée", "Espace",
     "Verr.Maj", "Ctrl", "Ctrl D", "Maj", "Maj D", "Alt", "AltGr", "Win", "Win D", "Menu", "Pavé"],
-  en: ["Esc", "Ins", "Del", "Home", "End", "PgUp", "PgDn", "PrtSc", "ScrLk", "Pause", "NumLk", "Enter", "Space",
-    "Caps", "Ctrl", "R Ctrl", "Shift", "R Shift", "Alt", "R Alt", "Win", "R Win", "Menu", "Num"],
+  en: EN_KEY_WORDS,
   de: ["Esc", "Einfg", "Entf", "Pos1", "Ende", "Bild↑", "Bild↓", "Druck", "Rollen", "Pause", "Num", "Eingabe", "Leertaste",
     "Feststell", "Strg", "Strg R", "Umsch", "Umsch R", "Alt", "AltGr", "Win", "Win R", "Menü", "Num"],
   it: ["Esc", "Ins", "Canc", "Inizio", "Fine", "PagSu", "PagGiù", "Stamp", "BlocScorr", "Pausa", "BlocNum", "Invio", "Spazio",

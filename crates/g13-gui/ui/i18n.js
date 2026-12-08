@@ -261,8 +261,8 @@ const TR = {
   "Croix bas": ["D-pad down", "Steuerkreuz runter", "Croce giù", "Cruceta abajo", "方向パッド 下"],
   "Croix gauche": ["D-pad left", "Steuerkreuz links", "Croce sinistra", "Cruceta izquierda", "方向パッド 左"],
   "Croix droite": ["D-pad right", "Steuerkreuz rechts", "Croce destra", "Cruceta derecha", "方向パッド 右"],
-  "Back (Select / Affichage)": ["Back (Select / View)", "Back (Select / Ansicht)", "Back (Select / Visualizza)", "Back (Select / Vista)", "Back（セレクト／ビュー）"],
-  "Start (Menu)": ["Start (Menu)", "Start (Menü)", "Start (Menu)", "Start (Menú)", "Start（メニュー）"],
+  "Back (Select / Affichage)": ["Back (Select / View)", "Back (Select / Ansicht)", "Back (Select / Visualizza)", "Back (Select / Vista)", "Back (Select / View)"],
+  "Start (Menu)": ["Start (Menu)", "Start (Menü)", "Start (Menu)", "Start (Menú)", "Start (Menu)"],
   "Clic du stick gauche": ["Left stick click", "Klick linker Stick", "Clic levetta sinistra", "Clic del stick izquierdo", "左スティック押し込み"],
   "Clic du stick droit": ["Right stick click", "Klick rechter Stick", "Clic levetta destra", "Clic del stick derecho", "右スティック押し込み"],
   "Boutons d'une manette Xbox 360 virtuelle (pilote ViGEmBus). Mettez le stick en mode manette pour en faire son joystick analogique.": [
@@ -454,7 +454,7 @@ const TR = {
     "Settings are written to the mouse's active onboard profile: it keeps them without G Nexus. Its buttons and G-shift are not changed.",
     "Die Einstellungen werden ins aktive interne Profil der Maus geschrieben: sie behält sie auch ohne G Nexus. Tasten und G-Shift bleiben unverändert.",
     "Le impostazioni vengono scritte nel profilo interno attivo del mouse: le conserva anche senza G Nexus. I suoi pulsanti e il G-shift non cambiano.",
-    "Los ajustes se escriben en el perfil interno activo del ratón: los conserva sin G Nexus. Sus botones y el G-shift no se modifican.", "設定はマウスで使用中のオンボードプロファイルに保存され、G Nexus を終了しても有効です。ボタンと G シフトの割り当ては維持されます。"],
+    "Los ajustes se escriben en el perfil interno activo del ratón: los conserva sin G Nexus. Sus botones y el G-shift no se modifican.", "設定はマウスで使用中のオンボードプロファイルに保存され、G Nexus を終了しても有効です。ボタンと G-SHIFTの割り当ては維持されます。"],
   "ANNULER LES MODIFICATIONS": ["DISCARD CHANGES", "ÄNDERUNGEN VERWERFEN", "ANNULLA LE MODIFICHE", "DESHACER LOS CAMBIOS", "変更を破棄"],
   "ENREGISTRER DANS LA SOURIS": ["SAVE TO THE MOUSE", "IN DER MAUS SPEICHERN", "SALVA NEL MOUSE", "GUARDAR EN EL RATÓN", "マウスに保存"],
   "ENREGISTREMENT…": ["SAVING…", "SPEICHERN…", "SALVATAGGIO…", "GUARDANDO…", "保存中…"],
@@ -499,7 +499,7 @@ const TR = {
     "Changes are tried live on the mouse. “Save to the mouse” keeps them in its active onboard profile, even without G Nexus; otherwise it goes back to its saved settings. Its buttons and G-shift are not changed.",
     "Änderungen werden live an der Maus ausprobiert. „In der Maus speichern“ behält sie im aktiven internen Profil, auch ohne G Nexus; sonst kehrt sie zu ihren gespeicherten Einstellungen zurück. Tasten und G-Shift bleiben unverändert.",
     "Le modifiche si provano in diretta sul mouse. «Salva nel mouse» le conserva nel suo profilo interno attivo, anche senza G Nexus; altrimenti torna alle impostazioni salvate. I suoi pulsanti e il G-shift non cambiano.",
-    "Los cambios se prueban en directo en el ratón. «Guardar en el ratón» los conserva en su perfil interno activo, incluso sin G Nexus; si no, vuelve a sus ajustes guardados. Sus botones y el G-shift no se modifican.", "変更した設定はすぐにマウスで試せます。「マウスに保存」を選ぶと、使用中のオンボードプロファイルに保存され、G Nexus を終了しても有効です。保存しなければ以前の設定に戻ります。ボタンと G シフトの割り当ては維持されます。"],
+    "Los cambios se prueban en directo en el ratón. «Guardar en el ratón» los conserva en su perfil interno activo, incluso sin G Nexus; si no, vuelve a sus ajustes guardados. Sus botones y el G-shift no se modifican.", "変更した設定はすぐにマウスで試せます。「マウスに保存」を選ぶと、使用中のオンボードプロファイルに保存され、G Nexus を終了しても有効です。保存しなければ以前の設定に戻ります。ボタンと G-SHIFTの割り当ては維持されます。"],
   "Essai en cours sur la souris, non enregistré": ["Being tried on the mouse, not saved", "Wird an der Maus ausprobiert, nicht gespeichert",
     "In prova sul mouse, non salvato", "Probándose en el ratón, sin guardar", "マウスで試用中（未保存）"],
   "DÉGRADÉ": ["GRADIENT", "VERLAUF", "SFUMATURA", "DEGRADADO", "グラデーション"],
@@ -521,12 +521,12 @@ const TR = {
     "Haz clic en un botón para asignarle una tecla (con Ctrl, Mayús, Alt o Win), un botón del ratón, una tecla multimedia o una función del ratón. Como lo demás, los botones se guardan en el ratón al guardar.", "ボタンをクリックすると、キー（Ctrl、Shift、Alt、Win と組み合わせ可）、マウスボタン、メディアキー、マウス機能を割り当てられます。保存すると、ボタンの割り当てもマウス本体に保存されます。"],
   "G-SHIFT : ce que font les boutons tant que le bouton G-shift est maintenu.": [
     "G-SHIFT: what the buttons do while the G-shift button is held.", "G-SHIFT: was die Tasten tun, solange die G-Shift-Taste gehalten wird.",
-    "G-SHIFT: cosa fanno i pulsanti finché il pulsante G-shift è premuto.", "G-SHIFT: lo que hacen los botones mientras se mantiene el botón G-shift.", "G シフト：G シフトボタンを押している間の割り当てです。"],
+    "G-SHIFT: cosa fanno i pulsanti finché il pulsante G-shift è premuto.", "G-SHIFT: lo que hacen los botones mientras se mantiene el botón G-shift.", "G-SHIFT ボタンを押している間の割り当てです。"],
   "Aucun bouton n'a la fonction G-shift dans ce profil : cette couche ne sert que si vous en attribuez un (onglet SOURIS › G-shift).": [
     "No button has the G-shift function in this profile: this layer only works if you assign one (MOUSE tab › G-shift).",
     "Keine Taste hat in diesem Profil die G-Shift-Funktion: diese Ebene wirkt nur, wenn Sie eine zuweisen (Reiter MAUS › G-Shift).",
     "Nessun pulsante ha la funzione G-shift in questo profilo: questo livello serve solo se ne assegni uno (scheda MOUSE › G-shift).",
-    "Ningún botón tiene la función G-shift en este perfil: esta capa solo sirve si asignas una (pestaña RATÓN › G-shift).", "このプロファイルには G シフトボタンがありません。このレイヤーを使うには「マウス」タブでいずれかのボタンに「G シフト」を割り当ててください。"],
+    "Ningún botón tiene la función G-shift en este perfil: esta capa solo sirve si asignas una (pestaña RATÓN › G-shift).", "このプロファイルには G-SHIFT ボタンがありません。このレイヤーを使うには「マウス」タブでいずれかのボタンに「G-SHIFT」を割り当ててください。"],
   "Molette inclinée à gauche": ["Wheel tilted left", "Mausrad nach links geneigt", "Rotella inclinata a sinistra", "Rueda inclinada a la izquierda", "ホイールを左に傾ける"],
   "Molette inclinée à droite": ["Wheel tilted right", "Mausrad nach rechts geneigt", "Rotella inclinata a destra", "Rueda inclinada a la derecha", "ホイールを右に傾ける"],
   "Sensibilité": ["Sensitivity", "Empfindlichkeit", "Sensibilità", "Sensibilidad", "感度"],
@@ -555,7 +555,7 @@ const TR = {
   "DPI +": ["DPI +", "DPI +", "DPI +", "DPI +", "DPI ＋"],
   "DPI −": ["DPI −", "DPI −", "DPI −", "DPI −", "DPI −"],
   "DPI ⟳": ["DPI ⟳", "DPI ⟳", "DPI ⟳", "DPI ⟳", "DPI 切替"],
-  "G-shift": ["G-shift", "G-Shift", "G-shift", "G-shift", "G シフト"],
+  "G-shift": ["G-shift", "G-Shift", "G-shift", "G-shift", "G-SHIFT"],
   "Macro": ["Macro", "Makro", "Macro", "Macro", "マクロ"],
   // headset
   "VUE 3/4": ["3/4 VIEW", "3/4-ANSICHT", "VISTA 3/4", "VISTA 3/4", "斜めから見た図"],
@@ -800,7 +800,7 @@ const TR = {
   "Ce que font les boutons": ["What the buttons do", "Was die Tasten tun", "Cosa fanno i pulsanti", "Lo que hacen los botones", "ボタンの割り当て"],
   "Ce que font les boutons tant que le bouton G-shift est maintenu": ["What the buttons do while the G-shift button is held",
     "Was die Tasten tun, solange die G-Shift-Taste gehalten wird", "Cosa fanno i pulsanti finché il pulsante G-shift è premuto",
-    "Lo que hacen los botones mientras se mantiene el botón G-shift", "G シフトボタンを押している間の割り当て"],
+    "Lo que hacen los botones mientras se mantiene el botón G-shift", "G-SHIFT ボタンを押している間の割り当て"],
   "Cliquez sur un bouton pour lui donner une touche (avec Ctrl, Maj, Alt ou Win), un bouton de souris, une touche multimédia ou une fonction de la souris.": [
     "Click a button to give it a key (with Ctrl, Shift, Alt or Win), a mouse button, a media key or a mouse function.",
     "Klicken Sie auf eine Taste, um ihr eine Taste (mit Strg, Umschalt, Alt oder Win), eine Maustaste, eine Medientaste oder eine Mausfunktion zuzuweisen.",
@@ -874,7 +874,7 @@ const TR = {
     "Export: the profile shown on the Mouse page (DPI steps, report rate, lighting, buttons and G-shift) to a file. Import: loads a file into the profile shown; check it, then “Save to the mouse”.",
     "Exportieren: das auf der Mausseite angezeigte Profil (DPI-Stufen, Abfragerate, Beleuchtung, Tasten und G-Shift) in eine Datei. Importieren: lädt eine Datei in das angezeigte Profil; prüfen, dann „In der Maus speichern“.",
     "Esporta: il profilo mostrato nella pagina Mouse (livelli DPI, frequenza, illuminazione, pulsanti e G-shift) in un file. Importa: carica un file nel profilo mostrato; verifica, poi «Salva nel mouse».",
-    "Exportar: el perfil mostrado en la página Ratón (niveles DPI, frecuencia, iluminación, botones y G-shift) a un archivo. Importar: carga un archivo en el perfil mostrado; revísalo y luego «Guardar en el ratón».", "エクスポートすると、「マウス」に表示中のプロファイル（DPI 段階、レポートレート、ライト、ボタン、G シフト）をファイルに保存します。インポートすると、ファイルの内容を表示中のプロファイルに読み込みます。内容を確認し、「マウスに保存」を選んでください。"],
+    "Exportar: el perfil mostrado en la página Ratón (niveles DPI, frecuencia, iluminación, botones y G-shift) a un archivo. Importar: carga un archivo en el perfil mostrado; revísalo y luego «Guardar en el ratón».", "エクスポートすると、「マウス」に表示中のプロファイル（DPI 段階、レポートレート、ライト、ボタン、G-SHIFT）をファイルに保存します。インポートすると、ファイルの内容を表示中のプロファイルに読み込みます。内容を確認し、「マウスに保存」を選んでください。"],
   "G HUB doit rester fermé pendant que G Nexus règle la souris : il reprendrait la main sur elle.": [
     "G HUB must stay closed while G Nexus sets up the mouse: it would take it over again.",
     "G HUB muss geschlossen bleiben, während G Nexus die Maus einstellt: es würde sie sonst wieder übernehmen.",
@@ -1043,6 +1043,12 @@ const TR = {
   "Mode manette indisponible : {e}": ["Gamepad mode unavailable: {e}", "Gamepad-Modus nicht verfügbar: {e}",
     "Modalità controller non disponibile: {e}", "Modo mando no disponible: {e}", "ゲームパッドモードを使用できません（{e}）"],
   "Manette virtuelle : {m}": ["Virtual gamepad: {m}", "Virtueller Controller: {m}", "Controller virtuale: {m}", "Mando virtual: {m}", "仮想ゲームパッド：{m}"],
+  "pilote ViGEmBus introuvable (à installer pour le mode manette)": [
+    "ViGEmBus driver not found. Install it to use gamepad mode.",
+    "ViGEmBus-Treiber nicht gefunden. Installieren Sie ihn, um den Gamepad-Modus zu verwenden.",
+    "Driver ViGEmBus non trovato. Installalo per usare la modalità controller.",
+    "No se ha encontrado el controlador ViGEmBus. Instálalo para usar el modo mando.",
+    "ViGEmBus ドライバーが見つかりません。ゲームパッドモードを使うには、ドライバーをインストールしてください。"],
   "Erreur au démarrage : {e}": ["Startup error: {e}", "Fehler beim Start: {e}", "Errore all'avvio: {e}", "Error al iniciar: {e}", "起動時にエラーが発生しました（{e}）"],
 
   // ---- Linux: device access (udev rules), container ------------------------------------

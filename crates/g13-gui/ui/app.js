@@ -1342,7 +1342,7 @@ async function boot() {
       case "record": Device.setRecording(ev.value); break;
       case "lcd": Device.setLcdFrame(ev.frame, S.dto ? lcdColor() : "#ffffff"); break;
       case "pinned": S.pinned = ev.id || null; renderProfileMenu(); break;
-      case "gamepad_error": toast(t("Manette virtuelle : {m}", { m: ev.message }), true); break;
+      case "gamepad_error": toast(t("Manette virtuelle : {m}", { m: t(ev.message) }), true); break;
       case "mouse": Mouse.update(ev.status); break;
       case "headset": Headset.update(ev.status); break;
     }
