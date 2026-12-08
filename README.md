@@ -11,7 +11,9 @@ FF14 で G13 を使っている方が多いと聞いたのが、このフォー�
 - **日本語で設定できます。** アプリの設定画面を日本語化し、G13 本体の液晶でもメニューを半角カタカナで読めるようにしました。
 - **Windows 版には、スティックの360度入力に必要なドライバー（ViGEmBus）を同梱しました。** G13 の設定画面で「スティックモード」を「ゲームパッド」に切り替えると、ドライバーが必要な場合は「ドライバーをインストール」ボタンが表示されます。外部サイトでドライバーを探す手間はありません。
 
-このフォークの Windows 版インストーラーはまだ公開していません。[このフォークのリリース一覧](https://github.com/101ta28/GNexus/releases)
+**[日本語版の最新リリースを開く](https://github.com/101ta28/GNexus/releases/latest)**
+
+Windows 64ビット版は、リリースページの「Assets」から、名前の末尾が `-windows-x64-setup.exe` のファイルをダウンロードしてください。ファイルを開くとインストールが始まります。
 
 ## English
 
@@ -71,11 +73,11 @@ It runs in the notification area, needs no Logitech software, and keeps working 
 
 ## Download
 
-The Windows installer with this fork’s Japanese interface and bundled ViGEmBus driver has not been published yet. [Fork releases](https://github.com/101ta28/GNexus/releases) · [Original project releases](https://github.com/NexusVibe-Octet/GNexus/releases)
+The Windows x64 installer includes the Japanese interface and the ViGEmBus driver. [Download the Japanese edition](https://github.com/101ta28/GNexus/releases/latest) · [Original project releases](https://github.com/NexusVibe-Octet/GNexus/releases)
 
 ### Windows
 
-1. Run the installer (`G Nexus_x.y.z_x64-setup.exe`). WebView2 is required (included in Windows 11).
+1. In the fork release’s **Assets**, download and run the file ending in `-windows-x64-setup.exe`. WebView2 is required (included in Windows 11).
 2. Close Logitech Gaming Software: it captures the G13's keys. Keep G HUB closed while G Nexus drives the mouse or the headset.
 3. For 360° movement, select **Gamepad** under **Stick mode** on the G13 page, then select **Left**. If the driver is missing, click **Install driver** and follow the included ViGEmBus setup. Windows may ask for administrator permission.
 4. The equalizer is installed from the Headset page (Windows asks for administrator rights once).

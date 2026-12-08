@@ -37,7 +37,7 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["French"],
+        "languages": ["Japanese", "French"],
         "displayLanguageSelector": false,
         "installerIcon": "icons/icon.ico"
       }

@@ -58,11 +58,11 @@ Il tourne dans la zone de notification, sans logiciel Logitech, et fonctionne sa
 
 ## Téléchargement
 
-L’installateur Windows de ce fork, qui comprend l’interface japonaise et le pilote ViGEmBus, n’a pas encore été publié. [Versions de ce fork](https://github.com/101ta28/GNexus/releases) · [Versions du projet d’origine](https://github.com/NexusVibe-Octet/GNexus/releases)
+L’installateur Windows x64 comprend l’interface japonaise et le pilote ViGEmBus. [Télécharger l’édition japonaise](https://github.com/101ta28/GNexus/releases/latest) · [Versions du projet d’origine](https://github.com/NexusVibe-Octet/GNexus/releases)
 
 ### Windows
 
-1. Lancez l'installateur (`G Nexus_x.y.z_x64-setup.exe`). WebView2 est nécessaire (présent dans Windows 11).
+1. Dans la rubrique **Assets** de la version publiée par ce fork, téléchargez puis lancez le fichier dont le nom se termine par `-windows-x64-setup.exe`. WebView2 est nécessaire (présent dans Windows 11).
 2. Fermez Logitech Gaming Software : il capte les touches du G13. Gardez G HUB fermé pendant que G Nexus pilote la souris ou le casque.
 3. Pour un déplacement à 360°, choisissez **Manette** dans **Mode stick** sur la page G13, puis **Gauche**. Si le pilote manque, cliquez sur **Installer le pilote** et suivez les étapes de l’installateur ViGEmBus fourni. Windows peut demander les droits administrateur.
 4. L'égaliseur s'installe depuis la page Casque (Windows demande une fois les droits administrateur).
