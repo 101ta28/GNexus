@@ -1,6 +1,17 @@
 # G Nexus
 
-*[Version française](README.fr.md)*
+[English](#english) · [Français](README.fr.md)
+
+## 日本のG13ユーザーの方へ
+
+G Nexus は、ロジクール G13 のキーやスティックの割り当てを設定するソフトです。プログラミングに詳しくない方にも、使い慣れた G13 をこれからも使い続けてほしいと考え、このフォークを作りました。[フォーク元の G Nexus](https://github.com/NexusVibe-Octet/GNexus)
+
+- **日本語で設定できます。** アプリの設定画面を日本語化し、G13 本体の液晶でもメニューを半角カタカナで読めるようにしました。
+- **Windows 版には、スティックの360度入力に必要なドライバー（ViGEmBus）を同梱しました。** G13 の設定画面で「スティックモード」を「ゲームパッド」に切り替えると、ドライバーが必要な場合は「ドライバーをインストール」ボタンが表示されます。外部サイトでドライバーを探す手間はありません。
+
+このフォークの Windows 版インストーラーはまだ公開していません。[このフォークのリリース一覧](https://github.com/101ta28/GNexus/releases)
+
+## English
 
 G Nexus replaces Logitech Gaming Software and G HUB for three Logitech devices, on **Windows** and **Linux**:
 
@@ -58,7 +69,7 @@ It runs in the notification area, needs no Logitech software, and keeps working 
 
 ## Download
 
-Installers are attached to each [release](../../releases): Windows installer, Linux AppImage and Arch / CachyOS package.
+The Windows installer with this fork’s Japanese interface and bundled ViGEmBus driver has not been published yet. [Fork releases](https://github.com/101ta28/GNexus/releases) · [Original project releases](https://github.com/NexusVibe-Octet/GNexus/releases)
 
 ### Windows
 

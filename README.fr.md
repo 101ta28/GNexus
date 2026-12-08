@@ -1,6 +1,6 @@
 # G Nexus
 
-*[English version](README.md)*
+[日本語](README.md) · [English](README.md#english)
 
 G Nexus remplace Logitech Gaming Software et G HUB pour trois appareils Logitech, sous **Windows** et **Linux** :
 
@@ -58,7 +58,7 @@ Il tourne dans la zone de notification, sans logiciel Logitech, et fonctionne sa
 
 ## Téléchargement
 
-Les installateurs sont joints à chaque [version publiée](../../releases) : installateur Windows, AppImage Linux et paquet Arch / CachyOS.
+L’installateur Windows de ce fork, qui comprend l’interface japonaise et le pilote ViGEmBus, n’a pas encore été publié. [Versions de ce fork](https://github.com/101ta28/GNexus/releases) · [Versions du projet d’origine](https://github.com/NexusVibe-Octet/GNexus/releases)
 
 ### Windows
 
