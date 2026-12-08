@@ -2,8 +2,7 @@
 //! text (as in the GUI's `ui/i18n.js`); the GUI tells the LCD which language
 //! the page is shown in ([`crate::runtime::Runtime::set_lcd_language`]).
 //!
-//! Only letters the LCD font can draw: ASCII and the accents of
-//! `g13_core::lcd` (no `ß`, for instance).
+//! Only letters the LCD font can draw: ASCII, supported accents and halfwidth kana.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
@@ -16,12 +15,13 @@ pub enum Lang {
     De,
     It,
     Es,
+    Ja,
 }
 
 impl Lang {
-    const ALL: [Lang; 5] = [Lang::Fr, Lang::En, Lang::De, Lang::It, Lang::Es];
+    const ALL: [Lang; 6] = [Lang::Fr, Lang::En, Lang::De, Lang::It, Lang::Es, Lang::Ja];
 
-    /// `"fr"`, `"en"`, `"de"`, `"it"`, `"es"` (as in the GUI).
+    /// Language code used by the GUI.
     pub fn from_code(code: &str) -> Option<Self> {
         Some(match code {
             "fr" => Lang::Fr,
@@ -29,6 +29,7 @@ impl Lang {
             "de" => Lang::De,
             "it" => Lang::It,
             "es" => Lang::Es,
+            "ja" => Lang::Ja,
             _ => return None,
         })
     }
@@ -48,47 +49,51 @@ impl LangCell {
     }
 }
 
-/// French text → [en, de, it, es].
-const TR: &[(&str, [&str; 4])] = &[
+/// French text → [en, de, it, es, ja].
+const TR: &[(&str, [&str; 5])] = &[
     // applet names (banner when an applet is selected)
-    ("Profil", ["Profile", "Profil", "Profilo", "Perfil"]),
-    ("Profils", ["Profiles", "Profile", "Profili", "Perfiles"]),
-    ("Média", ["Media", "Medien", "Media", "Multimedia"]),
-    ("Horloge", ["Clock", "Uhr", "Orologio", "Reloj"]),
-    ("Système", ["System", "System", "Sistema", "Sistema"]),
-    ("Chrono", ["Stopwatch", "Stoppuhr", "Cronometro", "Cronómetro"]),
-    ("Minuteur", ["Timer", "Timer", "Timer", "Temporizador"]),
+    ("Profil", ["Profile", "Profil", "Profilo", "Perfil", "ﾌﾟﾛﾌｧｲﾙ"]),
+    ("Profils", ["Profiles", "Profile", "Profili", "Perfiles", "ﾌﾟﾛﾌｧｲﾙｲﾁﾗﾝ"]),
+    ("Média", ["Media", "Medien", "Media", "Multimedia", "ﾒﾃﾞｨｱ"]),
+    ("Horloge", ["Clock", "Uhr", "Orologio", "Reloj", "ﾄｹｲ"]),
+    ("Système", ["System", "System", "Sistema", "Sistema", "ｼｽﾃﾑ"]),
+    ("Chrono", ["Stopwatch", "Stoppuhr", "Cronometro", "Cronómetro", "ｽﾄｯﾌﾟｳｫｯﾁ"]),
+    ("Minuteur", ["Timer", "Timer", "Timer", "Temporizador", "ﾀｲﾏｰ"]),
     // Chrono (header ≤ 10 letters: the last lap shares the bar)
-    ("CHRONO", ["STOPWATCH", "STOPPUHR", "CRONOMETRO", "CRONO"]),
-    ("TOUR", ["LAP", "RUNDE", "GIRO", "VUELTA"]),
+    ("CHRONO", ["STOPWATCH", "STOPPUHR", "CRONOMETRO", "CRONO", "ｽﾄｯﾌﾟｳｫｯﾁ"]),
+    ("TOUR", ["LAP", "RUNDE", "GIRO", "VUELTA", "ﾗｯﾌﾟ"]),
     // soft keys: 6 letters at most (40 px each)
-    ("START", ["START", "START", "AVVIA", "INICIO"]),
-    ("PAUSE", ["PAUSE", "PAUSE", "PAUSA", "PAUSA"]),
-    ("RAZ", ["RESET", "RESET", "AZZERA", "BORRAR"]),
+    ("START", ["START", "START", "AVVIA", "INICIO", "ｶｲｼ"]),
+    ("PAUSE", ["PAUSE", "PAUSE", "PAUSA", "PAUSA", "ﾎﾟｰｽﾞ"]),
+    ("RAZ", ["RESET", "RESET", "AZZERA", "BORRAR", "ﾘｾｯﾄ"]),
     // Minuteur
-    ("MINUTEUR", ["TIMER", "TIMER", "TIMER", "TEMPORIZADOR"]),
-    ("TERMINÉ", ["DONE", "FERTIG", "FINITO", "TERMINADO"]),
+    ("+1 MIN", ["+1 MIN", "+1 MIN", "+1 MIN", "+1 MIN", "+1ﾌﾟﾝ"]),
+    ("-1 MIN", ["-1 MIN", "-1 MIN", "-1 MIN", "-1 MIN", "-1ﾌﾟﾝ"]),
+    ("MINUTEUR", ["TIMER", "TIMER", "TIMER", "TEMPORIZADOR", "ﾀｲﾏｰ"]),
+    ("TERMINÉ", ["DONE", "FERTIG", "FINITO", "TERMINADO", "ｼｭｳﾘｮｳ"]),
     // Profil
-    ("PROFIL", ["PROFILE", "PROFIL", "PROFILO", "PERFIL"]),
-    ("PROFIL - FIXE", ["PROFILE - PINNED", "PROFIL - FEST", "PROFILO - FISSO", "PERFIL - FIJO"]),
-    ("Actif partout", ["Active everywhere", "Überall aktiv", "Attivo ovunque", "Activo en todas partes"]),
-    ("Profil par défaut", ["Default profile", "Standardprofil", "Profilo predefinito", "Perfil predeterminado"]),
+    ("MENU", ["MENU", "MENU", "MENU", "MENU", "ﾒﾆｭｰ"]),
+    ("AUTO", ["AUTO", "AUTO", "AUTO", "AUTO", "ｼﾞﾄﾞｳ"]),
+    ("PROFIL", ["PROFILE", "PROFIL", "PROFILO", "PERFIL", "ﾌﾟﾛﾌｧｲﾙ"]),
+    ("PROFIL - FIXE", ["PROFILE - PINNED", "PROFIL - FEST", "PROFILO - FISSO", "PERFIL - FIJO", "ﾌﾟﾛﾌｧｲﾙ - ｺﾃｲ"]),
+    ("Actif partout", ["Active everywhere", "Überall aktiv", "Attivo ovunque", "Activo en todas partes", "ｽﾍﾞﾃﾉｱﾌﾟﾘﾃﾞﾕｳｺｳ"]),
+    ("Profil par défaut", ["Default profile", "Standardprofil", "Profilo predefinito", "Perfil predeterminado", "ｷﾃｲﾉﾌﾟﾛﾌｧｲﾙ"]),
     // Profils
-    ("PROFILS", ["PROFILES", "PROFILE", "PROFILI", "PERFILES"]),
-    ("FIXE", ["PINNED", "FEST", "FISSO", "FIJO"]),
-    ("Auto (selon le jeu)", ["Auto (per game)", "Auto (je nach Spiel)", "Auto (in base al gioco)", "Auto (según el juego)"]),
-    ("HAUT", ["UP", "AUF", "SU", "ARRIBA"]),
-    ("BAS", ["DOWN", "AB", "GIÙ", "ABAJO"]),
+    ("PROFILS", ["PROFILES", "PROFILE", "PROFILI", "PERFILES", "ｲﾁﾗﾝ"]),
+    ("FIXE", ["PINNED", "FEST", "FISSO", "FIJO", "ｺﾃｲ"]),
+    ("Auto (selon le jeu)", ["Auto (per game)", "Auto (je nach Spiel)", "Auto (in base al gioco)", "Auto (según el juego)", "ｹﾞｰﾑｺﾞﾄﾆ ｼﾞﾄﾞｳ"]),
+    ("HAUT", ["UP", "AUF", "SU", "ARRIBA", "ｳｴ"]),
+    ("BAS", ["DOWN", "AB", "GIÙ", "ABAJO", "ｼﾀ"]),
     // Média
-    ("MEDIA", ["MEDIA", "MEDIEN", "MEDIA", "MEDIOS"]),
-    ("Aucun média en cours", ["Nothing playing", "Keine Wiedergabe", "Nessuna riproduzione", "Nada en reproducción"]),
-    ("> LECTURE", ["> PLAYING", "> WIEDERGABE", "> RIPRODUZIONE", "> REPRODUCIENDO"]),
-    ("|| PAUSE", ["|| PAUSED", "|| PAUSE", "|| PAUSA", "|| PAUSA"]),
-    ("[] ARRET", ["[] STOPPED", "[] GESTOPPT", "[] FERMO", "[] DETENIDO"]),
+    ("MEDIA", ["MEDIA", "MEDIEN", "MEDIA", "MEDIOS", "ﾒﾃﾞｨｱ"]),
+    ("Aucun média en cours", ["Nothing playing", "Keine Wiedergabe", "Nessuna riproduzione", "Nada en reproducción", "ｻｲｾｲﾁｭｳﾉ ﾒﾃﾞｨｱﾊ ｱﾘﾏｾﾝ"]),
+    ("> LECTURE", ["> PLAYING", "> WIEDERGABE", "> RIPRODUZIONE", "> REPRODUCIENDO", "> ｻｲｾｲﾁｭｳ"]),
+    ("|| PAUSE", ["|| PAUSED", "|| PAUSE", "|| PAUSA", "|| PAUSA", "|| ｲﾁｼﾞﾃｲｼ"]),
+    ("[] ARRET", ["[] STOPPED", "[] GESTOPPT", "[] FERMO", "[] DETENIDO", "[] ﾃｲｼ"]),
     // Système
-    ("SYSTEME", ["SYSTEM", "SYSTEM", "SISTEMA", "SISTEMA"]),
-    ("SOURIS", ["MOUSE", "MAUS", "MOUSE", "RATÓN"]),
-    ("Go", ["GB", "GB", "GB", "GB"]),
+    ("SYSTEME", ["SYSTEM", "SYSTEM", "SISTEMA", "SISTEMA", "ｼｽﾃﾑ"]),
+    ("SOURIS", ["MOUSE", "MAUS", "MOUSE", "RATÓN", "ﾏｳｽ"]),
+    ("Go", ["GB", "GB", "GB", "GB", "GB"]),
 ];
 
 /// `fr` in `lang` (`fr` itself when French or missing from the table).
@@ -134,6 +139,12 @@ const MONTHS: [[&str; 12]; 5] = [
 /// when `year` is false (the long dates do not fit on the screen).
 /// `weekday` 0 = Monday, `month0` 0 = January.
 pub fn date(lang: Lang, weekday: usize, day: u32, month0: usize, year: i32, with_year: bool) -> String {
+    if lang == Lang::Ja {
+        let weekday = ["ｹﾞﾂ", "ｶ", "ｽｲ", "ﾓｸ", "ｷﾝ", "ﾄﾞ", "ﾆﾁ"][weekday % 7];
+        let month = month0 % 12 + 1;
+        return if with_year { format!("{year}/{month:02}/{day:02} ({weekday})") }
+            else { format!("{month:02}/{day:02} ({weekday})") };
+    }
     let (d, m) = (DAYS[lang as usize][weekday % 7], MONTHS[lang as usize][month0 % 12]);
     let dot = if lang == Lang::De { "." } else { "" };
     if with_year { format!("{d} {day}{dot} {m} {year}") } else { format!("{d} {day}{dot} {m}") }
@@ -159,6 +170,9 @@ mod tests {
     #[test]
     fn translates_and_falls_back_to_french() {
         assert_eq!(tr(Lang::En, "Horloge"), "Clock");
+        assert_eq!(tr(Lang::Ja, "Horloge"), "ﾄｹｲ");
+        assert_eq!(date(Lang::Ja, 0, 7, 11, 2026, true), "2026/12/07 (ｹﾞﾂ)");
+        assert_eq!(date(Lang::Ja, 6, 6, 11, 2026, false), "12/06 (ﾆﾁ)");
         assert_eq!(tr(Lang::Fr, "Horloge"), "Horloge");
         assert_eq!(tr(Lang::De, "pas dans la table"), "pas dans la table");
         assert_eq!(date(Lang::De, 0, 9, 10, 2026, true), "Montag 9. November 2026");
@@ -174,6 +188,7 @@ mod tests {
             assert_eq!(c.get(), l);
         }
         assert_eq!(Lang::from_code("es"), Some(Lang::Es));
+        assert_eq!(Lang::from_code("ja"), Some(Lang::Ja));
         assert_eq!(Lang::from_code("xx"), None);
     }
 }

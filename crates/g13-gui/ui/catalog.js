@@ -84,13 +84,15 @@ const LAYOUTS = {
 for (const rows of Object.values(LAYOUTS)) for (const row of rows) for (const k of row) if (k.length === 1) k.push(k[0]);
 
 /** Layout used by default for each interface language. */
-const LANG_LAYOUT = { fr: "azerty", en: "us", de: "qwertz", it: "it", es: "es" };
+const LANG_LAYOUT = { fr: "azerty", en: "us", de: "qwertz", it: "it", es: "es", ja: "us" };
 
 // Keys whose label is a word, per language (same order as WORD_CODES), then the keypad prefix.
 const WORD_CODES = ["Escape", "Insert", "Delete", "Home", "End", "PageUp", "PageDown", "PrintScreen", "ScrollLock", "Pause",
   "NumLock", "Enter", "Space", "CapsLock", "LeftCtrl", "RightCtrl", "LeftShift", "RightShift", "LeftAlt", "RightAlt",
   "LeftMeta", "RightMeta", "Menu"];
 const KEY_WORDS = {
+  ja: ["Esc", "Ins", "Del", "Home", "End", "PgUp", "PgDn", "PrtSc", "ScrLk", "Pause", "NumLk", "Enter", "スペース",
+    "Caps", "Ctrl", "右Ctrl", "Shift", "右Shift", "Alt", "右Alt", "Win", "右Win", "メニュー", "テンキー"],
   fr: ["Échap", "Inser", "Suppr", "Début", "Fin", "Pg↑", "Pg↓", "Impr", "Défil", "Pause", "VerrNum", "Entrée", "Espace",
     "Verr.Maj", "Ctrl", "Ctrl D", "Maj", "Maj D", "Alt", "AltGr", "Win", "Win D", "Menu", "Pavé"],
   en: ["Esc", "Ins", "Del", "Home", "End", "PgUp", "PgDn", "PrtSc", "ScrLk", "Pause", "NumLk", "Enter", "Space",
@@ -256,7 +258,7 @@ function danceValue(d) {
 }
 /** "Tap D · Hold Ctrl" */
 function danceSummary(a) {
-  return DANCE_SLOTS.filter(([k]) => a[k] != null).map(([k, name]) => name + " " + actionLabel(a[k])).join(" · ");
+  return DANCE_SLOTS.filter(([k]) => a[k] != null).map(([k, name]) => t(name) + " " + actionLabel(a[k])).join(" · ");
 }
 
 /** Same action? (for highlighting the current one in the picker) */

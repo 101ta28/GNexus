@@ -438,7 +438,7 @@ function renderPicker() {
     $("#dance-grid").innerHTML = DANCE_SLOTS.map(([k, name, title]) => {
       const a = S.dance[k];
       return `<button class="dance-slot${k === S.danceSlot ? " on" : ""}" data-slot="${k}" title="${esc(t(title))}">
-        <span class="ds-name">${name}</span>
+        <span class="ds-name">${t(name)}</span>
         <span class="ds-act${a == null ? " empty" : ""}">${a == null ? "×" : esc(actionLabel(a))}</span>
         ${a != null ? `<span class="ds-clear" data-clear="${k}" title="${esc(t("Vider ce mode"))}">×</span>` : ""}</button>`;
     }).join("");
@@ -703,8 +703,7 @@ $("#set-tabs").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-tab]");
   if (b) showSettingsTab(b.dataset.tab);
 });
-// About: version, the author's GitHub and Ko-fi pages (opened in the browser)
-invoke("app_version").then((v) => { $("#about-version").textContent = t("version {v}", { v }); }).catch(() => {});
+// About: the author's GitHub and Ko-fi pages (opened in the browser)
 for (const [id, which] of [["#about-github", "github"], ["#about-kofi", "kofi"], ["#about-jasp", "jaspmakes"]]) {
   $(id).addEventListener("click", (e) => {
     e.preventDefault();
@@ -1273,6 +1272,7 @@ async function boot() {
   if (!OVERLAY) invoke("ui_language", { lang: LANG }).catch(() => {});
   applyLayout(settings.keyboard_layout || LANG_LAYOUT[LANG], LANG);
   translateDom();
+  invoke("app_version").then((v) => { $("#about-version").textContent = t("version {v}", { v }); }).catch(() => {});
   fillOverlayKeys();
   listen("language-changed", () => location.reload());
   const pending = sessionStorage.getItem("g13-toast");

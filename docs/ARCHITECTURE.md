@@ -74,7 +74,7 @@ crates/
     src/lcd/
       mod.rs                  LcdManager (sélection L1–L4, bandeau, thread média, rendu ≤ 4 Hz)
       applets.rs              Profil · Profils · Média · Horloge · Chrono · Minuteur · Système
-      i18n.rs                 textes du LCD (fr, en, de, it, es), langue de l'interface
+      i18n.rs                 textes du LCD (fr, en, de, it, es, ja), langue de l'interface
       lua.rs                  applets des utilisateurs : scripts Luau en bac à sable (+ lua/tests.rs)
     src/platform/
       mod.rs                  traits + fabriques default_*()
@@ -92,7 +92,7 @@ crates/
     ui/                       interface HTML/CSS/JS sans étape de build
       index.html · style.css  structure et thème (maquette sombre)
       device.js               dessin du G13 (espace 760×820) et touches cliquables
-      i18n.js                 traductions fr / en / de / it / es (clé = texte français)
+      i18n.js                 traductions fr / en / de / it / es / ja (clé = texte français)
       catalog.js              catalogue des actions, 5 dispositions de clavier ↔ noms KeyCode
       app.js                  état, sélecteur d'action, macros, règles, paramètres
       mouse.js · mouse-device.js  page Souris (réglages en direct) et plan de la souris (boutons)
@@ -191,7 +191,7 @@ l'application refuse elle-même une deuxième instance (plugin single-instance).
   Ko-fi), crédit design (JaspMakes), mention « non affilié à Logitech ». Les liens passent par
   `open_link(which)` : les adresses sont fixées dans `LINKS` (main.rs), la page ne nomme que l'une
   d'elles (`github`, `kofi`, `jaspmakes`) et le navigateur par défaut s'ouvre (plugin opener).
-- **Langues** (Paramètres) : français, anglais, allemand, italien, espagnol, ou « langue du système »
+- **Langues** (Paramètres) : français, anglais, allemand, italien, espagnol, japonais, ou « langue du système »
   (`navigator.language`). Système : `OS` / `ON_LINUX` (i18n.js, d'après le navigateur intégré :
   WebKitGTK sous Linux, WebView2 sous Windows ; `?os=linux` avec dev-mock) et classe `os-linux` /
   `os-windows` sur `<html>` ; les éléments `win-only` / `linux-only` ne s'affichent que sur leur
@@ -199,11 +199,11 @@ l'application refuse elle-même une deuxième instance (plugin single-instance).
   `ui/i18n.js` : la clé est le texte français, `t("Profil « {name} »",
   { name })` ; le HTML statique est traduit une fois au démarrage (`translateDom` : nœuds texte,
   `title`, `placeholder`, éléments `data-i18n-html`). Changer de langue recharge les deux fenêtres
-  (événement `language-changed`). Le clavier du sélecteur suit la langue (fr → AZERTY, en → QWERTY US,
+  (événement `language-changed`). Le clavier du sélecteur suit la langue (fr → AZERTY, en / ja → QWERTY US,
   de → QWERTZ, it / es → QWERTY italien / espagnol), ou un choix explicite ; les noms des touches
   (Échap / Esc / Entf / Canc / Supr…) suivent la langue. Côté Rust, seuls le menu de l'icône et les
   boîtes de fichiers sont traduits (`i18n.rs`, langue signalée par la page via `ui_language`) ; les
-  messages d'erreur et l'écran LCD du G13 restent en français.
+  messages d'erreur du moteur restent en français. Le LCD utilise les traductions de `lcd/i18n.rs`.
 - **Effacer les touches** (gomme de l'en-tête) : retire les actions des touches G et des directions
   du stick du menu affiché, ou de M1 à M3 ; couleurs, macros, applications et mode du stick restent.
 - **Configuration complète** (Paramètres) : EXPORTER écrit tous les profils (texte TOML tel quel) et
@@ -341,10 +341,10 @@ rétablit la bascule automatique. Un bandeau inversé de 1,5 s annonce le change
 ou de profil. Après une reconnexion, l'image est renvoyée.
 
 - **Langue** (`lcd/i18n.rs`) : textes, libellés L1–L4, noms d'applets du bandeau, jours et mois en
-  fr / en / de / it / es (le français est le texte source, comme `ui/i18n.js`). La page signale sa
+  fr / en / de / it / es / ja (le français est le texte source, comme `ui/i18n.js`). La page signale sa
   langue (`ui_language`) → `Runtime::set_lcd_language` → `LangCell` partagé (atomique), lu à chaque
   image : le changement apparaît à l'image suivante. Français tant que rien n'est signalé (`g13d`).
-  Un test vérifie que tous les textes sont dessinables par la police.
+  Les libellés japonais utilisent les katakanas demi-chasse. Un test vérifie que tous les textes sont dessinables par la police.
 
 - **Rendu** (`g13-core/src/lcd.rs`) : police 5×7 + accents (français, á í ó ú ì ò ñ pour l'italien et l'espagnol) dessinés dans les deux lignes
   libres au-dessus des minuscules (é è ê à ç…), capitales accentuées → lettre de base, caractères
@@ -500,7 +500,7 @@ l'étape 1. Constats :
   paliers (curseur + valeur, ◉ au démarrage, ◎ sniper, + / ×), fréquence, éclairage avec aperçu
   animé et la même fenêtre de couleur que le G13 (devenue générique : `openColor(target)`),
   « Annuler les modifications » / « Enregistrer dans la souris », bandeau si G HUB est ouvert.
-  Commandes `get_mouse`, `apply_mouse`, événement `mouse`. Traduit dans les 5 langues.
+  Commandes `get_mouse`, `apply_mouse`, événement `mouse`. Traduit dans les six langues.
 - **LCD du G13** : l'applet Système affiche « SOURIS 93% » (« + » en charge) à la place de la mémoire.
 
 ### Étape 3 bis : changements en direct, comme G HUB (0.8.1)

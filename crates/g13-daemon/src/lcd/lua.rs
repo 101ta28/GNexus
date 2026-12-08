@@ -157,13 +157,7 @@ struct Title {
 
 impl Title {
     fn get(&self, lang: Lang) -> String {
-        let code = match lang {
-            Lang::Fr => "fr",
-            Lang::En => "en",
-            Lang::De => "de",
-            Lang::It => "it",
-            Lang::Es => "es",
-        };
+        let code = lang_code(lang);
         let pick = |c: &str| self.by_lang.iter().find(|(l, _)| l == c).map(|(_, t)| t.clone());
         pick(code).or_else(|| pick("en")).or_else(|| self.by_lang.first().map(|(_, t)| t.clone())).unwrap_or_else(|| self.plain.clone())
     }
@@ -322,6 +316,7 @@ fn lang_code(lang: Lang) -> &'static str {
         Lang::De => "de",
         Lang::It => "it",
         Lang::Es => "es",
+        Lang::Ja => "ja",
     }
 }
 

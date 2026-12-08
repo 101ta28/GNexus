@@ -404,7 +404,7 @@ impl LcdManager {
                         redraw = true;
                     }
                     UiEvent::BankChanged(b) => {
-                        self.banner = Some((format!("MENU {b:?}"), Instant::now()));
+                        self.banner = Some((format!("{} {b:?}", i18n::tr(ctx.lang, "MENU")), Instant::now()));
                         redraw = true;
                     }
                     UiEvent::ActiveProfile(id) => {
@@ -431,7 +431,7 @@ impl LcdManager {
                 LcdAction::None => {}
                 LcdAction::Pin(id) => {
                     if id.is_none() {
-                        self.banner = Some(("AUTO".into(), Instant::now()));
+                        self.banner = Some((i18n::tr(self.lang.get(), "AUTO").into(), Instant::now()));
                     }
                     profiles.set_pinned(id.clone());
                     engine.emit(UiEvent::Pinned(id));

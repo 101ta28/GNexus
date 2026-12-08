@@ -104,7 +104,7 @@ impl Applet for Status {
 
     fn render(&mut self, lcd: &mut G13LcdBuffer, ctx: &LcdContext<'_>) {
         let left = tr(ctx.lang, if ctx.pinned.is_some() { "PROFIL - FIXE" } else { "PROFIL" });
-        header(lcd, left, &format!("MENU {}", ctx.bank));
+        header(lcd, left, &format!("{} {}", tr(ctx.lang, "MENU"), ctx.bank));
         let name = ctx.profile_name;
         if G13LcdBuffer::text_width(name, 2) <= W - 4 {
             centered(lcd, 12, name, 2);

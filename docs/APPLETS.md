@@ -59,8 +59,8 @@ Every field is optional.
 
 The screen is **160 × 43 pixels**, monochrome; `x` goes right from 0, `y` down from 0.
 Text uses a 5 × 7 font: each character takes 6 pixels (`scale` 1), up to 24 at `scale` 4.
-Letters with accents used in French, German, Italian and Spanish are drawn; other
-characters (emoji…) are skipped.
+The font supports ASCII, accented letters used in French, German, Italian and Spanish,
+and Japanese halfwidth katakana (U+FF61–U+FF9F). Other characters are skipped.
 
 | Method | |
 |---|---|
@@ -87,7 +87,7 @@ cover the 9 bottom rows (from `y` = 34).
 | `ctx.time.day`, `.month`, `.year`, `.weekday` | Local date; `weekday` 1 = Monday … 7 = Sunday. |
 | `ctx.ms` | Milliseconds since the applet was loaded (for animations and durations). |
 | `ctx.frame` | Increases at every drawn frame. |
-| `ctx.lang` | Interface language: `"en"`, `"fr"`, `"de"`, `"it"` or `"es"`. |
+| `ctx.lang` | Interface language: `"en"`, `"fr"`, `"de"`, `"it"`, `"es"` or `"ja"`. |
 | `ctx.profile` | Name of the active G Nexus profile. |
 | `ctx.bank` | Active M-key: `"M1"`, `"M2"` or `"M3"`. |
 | `ctx.game` | Executable of the game that selected the profile, or `nil`. |

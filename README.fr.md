@@ -54,7 +54,7 @@ Il tourne dans la zone de notification, sans logiciel Logitech, et fonctionne sa
 - Batterie, retour micro, mise en veille automatique, volume
 - Égaliseur 10 bandes propre à G Nexus, avec des profils par application
 
-**Et aussi** : sauvegardes automatiques, export / import de toute la configuration (`.g13backup`), interface en français, anglais, allemand, italien et espagnol.
+**Et aussi** : sauvegardes automatiques, export / import de toute la configuration (`.g13backup`), interface en français, anglais, allemand, italien, espagnol et japonais.
 
 ## Téléchargement
 

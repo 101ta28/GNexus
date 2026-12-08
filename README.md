@@ -54,7 +54,7 @@ It runs in the notification area, needs no Logitech software, and keeps working 
 - Battery, sidetone, automatic sleep, volume
 - G Nexus's own 10-band equalizer, with profiles per application
 
-**And also**: automatic backups, export / import of the whole configuration (`.g13backup`), interface in French, English, German, Italian and Spanish.
+**And also**: automatic backups, export / import of the whole configuration (`.g13backup`), interface in French, English, German, Italian, Spanish and Japanese.
 
 ## Download
 

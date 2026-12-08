@@ -18,7 +18,7 @@ pub struct Settings {
     pub overlay_key: Option<String>,
     /// Where the overlay panel sits: `"left"`, `"center"` or `"right"`.
     pub overlay_position: String,
-    /// Interface language (`"fr"`, `"en"`, `"de"`, `"it"`, `"es"`); `None` = the system's.
+    /// Interface language (`"fr"`, `"en"`, `"de"`, `"it"`, `"es"`, `"ja"`); `None` = the system's.
     pub language: Option<String>,
     /// Keyboard drawn in the key picker (`"azerty"`, `"us"`, `"qwertz"`, `"it"`, `"es"`); `None` = the language's.
     pub keyboard_layout: Option<String>,
